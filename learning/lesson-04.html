@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 4 — الـ Modules: import و export</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 4</span>
+    <h1>الـ Modules: import و export</h1>
+    <span class="stage-badge">المرحلة 1: أساسيات JavaScript</span>
+  </div>
+
+  <h2>كل ملف = وحدة (Module)</h2>
+  <div class="box">
+    <p>
+      في JS كل ميل <code>.js</code> وحدة مستقلة — اللي تحب تبرزه للملفات التانية
+      بتكتب قبله <code>export</code>، واللي يحتاجه يستورده بـ <code>import</code>.
+      زي import في Dart لكن صريح للكل.
+    </p>
+    <pre><code>// ── في src/lib/strings.js ── بنصرّح
+export const Strings = { appName: 'كبسولة', ... };
+
+// ── في أي شاشة ── بنستورد
+import { Strings } from '../lib/strings';
+
+// ── تصدير متعدد (named) ── زي ما بنصدر كل دوال الخدمة
+export async function fetchMedications() { ... }
+export async function addMedication(...) { ... }
+
+// ── استيرادهم كلهم كحزمة واحدة ──
+import * as medicationService from '../services/medicationService';
+medicationService.fetchMedications();
+
+// ── تصدير واحد افتراضي (default) ── بنستخدمه للمكونات
+export default function AppButton() { ... }
+import AppButton from '../shared/AppButton';</code></pre>
+  </div>
+
+  <h2>القاعدة اللي بنستخدمها في كبسولة</h2>
+  <div class="box">
+    <table>
+      <tr><th>النوع</th><th>التصدير</th><th>مثال</th></tr>
+      <tr>
+        <td>مكونات الشاشات</td>
+        <td><code>export default</code></td>
+        <td>AppButton · DoseCard · HomeHero</td>
+      </tr>
+      <tr>
+        <td>دوال الخدمات والأدوات</td>
+        <td><code>export</code> عادي</td>
+        <td>fetchMedications · formatArabicDate</td>
+      </tr>
+      <tr>
+        <td>الثوابت</td>
+        <td><code>export const</code></td>
+        <td>Strings · Colors · Spacing</td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>المسارات النسبية — أهم نقطة بتلخبط</h2>
+  <div class="box warn">
+    <p>
+      <code>./</code> = نفس الفولدر · <code>../</code> = راجع فولدر واحد ·
+      <code>../../</code> = راجع اتنين.
+    </p>
+    <pre><code>// من src/app/(tabs)/home.js:
+import HomeScreen from '../../screens/home/HomeScreen';
+//                ../ = src/app   ../.. = src   ← ف screens جوه src
+
+// من src/screens/home/HomeScreen.js:
+import { Strings } from '../../lib/strings';
+//                ../ = screens   ../.. = src</code></pre>
+    <p>
+      خريطة سريعة: <code>src/app</code> للراوتر · <code>src/screens</code> للشاشات ·
+      <code>src/shared</code> للمكونات المشتركة · <code>src/lib</code> للأدوات ·
+      <code>src/services</code> للاستعلامات.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) الفرق بين export و export default؟</summary>
+      <p>export = تصدير متعدد بنفس الاسم عند الاستيراد.
+      export default = تصدير واحد للميل، بنستورده بأي اسم.
+      المكونات عندنا default والدوال والثوابت named.</p></details>
+    <details><summary>2) من src/app/(tabs)/home.js — إزاي توصل لـ src/screens/home؟</summary>
+      <p><code>'../../screens/home/HomeScreen'</code> — ../.. بيرجع من (tabs) لـ app ثم لـ src.</p></details>
+    <details><summary>3) ليه بنستخدم <code>import * as medicationService</code>؟</summary>
+      <p>عشان نجمع دوال الخدمة تحت اسم واحد واضح: medicationService.addMedication(...) —
+      زي استيراد كلاس الخدمة في فلاتر.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-03.html">الدرس السابق</a>
+    <a href="lesson-05.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

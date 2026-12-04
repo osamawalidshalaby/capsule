@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 11 — التنقل بين الشاشات — Expo Router</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 11</span>
+    <h1>التنقل بين الشاشات — Expo Router</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>الفكرة: الفولدرات هي الخريطة</h2>
+  <div class="box">
+    <p>
+      في فلاتر الموجة <code>Navigator.push</code> ومسارات معلنة في المين.
+      في expo-router: <strong>كل ميل في <code>src/app/</code> بيكون صفحة بعنوان URL</strong> —
+      مفيش تسجيل يدوي أبدًا:
+    </p>
+    <table>
+      <tr><th>الملف</th><th>المسار</th><th>الدور</th></tr>
+      <tr><td><code>src/app/index.js</code></td><td><code>/</code></td><td>شاشة البداية</td></tr>
+      <tr><td><code>src/app/(auth)/login.js</code></td><td><code>/(auth)/login</code></td><td>مجموعة الدخول</td></tr>
+      <tr><td><code>src/app/(tabs)/home.js</code></td><td><code>/home</code></td><td>تبويب (المجموعة مخفية من الرابط)</td></tr>
+      <tr><td><code>src/app/settings.js</code></td><td><code>/settings</code></td><td>شاشة منفصلة فوق التبويبات</td></tr>
+      <tr><td><code>src/app/medication-form.js</code></td><td><code>/medication-form</code></td><td>فورم منفصل</td></tr>
+    </table>
+    <p>
+      الأقواس <code>(auth)</code> و <code>(tabs)</code> معناها «مجموعة تنظيمية» —
+      بتنظم الملفات لكن مش بتبان في العنوان.
+    </p>
+  </div>
+
+  <h2>شريط التبويبات — (tabs)/_layout.js</h2>
+  <div class="box">
+    <p>
+      ملف <code>src/app/(tabs)/_layout.js</code> بيتحكم في التبويبات الستة
+      (بديل NavigationBar في main_shell.dart):
+    </p>
+    <pre><code>&lt;Tabs screenOptions={{ headerShown: false, ... }}&gt;
+  &lt;Tabs.Screen name="home" options={{
+    title: Strings.homeTab,
+    tabBarIcon: ({ color }) =&gt; &lt;Ionicons name="home" size={24} color={color} /&gt;,
+  }} /&gt;
+  ...6 تبويبات: الرئيسية · أدويتي · المياه · صحتي · المواعيد · السجل
+&lt;/Tabs&gt;</code></pre>
+  </div>
+
+  <h2>التنقل: push و back و replace</h2>
+  <div class="box">
+    <pre><code>import { useRouter, useLocalSearchParams } from 'expo-router';
+
+const router = useRouter();
+
+router.push('/settings');                        // فتح شاشة فوق الحالية
+router.push('/medication-form');                 // فورم إضافة
+router.push({ pathname: '/medication-form',      // فورم تعديل + باراميتر
+              params: { id: medication.id } });
+router.back();                                   // رجوع زي Navigator.pop
+
+// في صفحة الفورم بنقرا الباراميتر:
+const { id } = useLocalSearchParams();
+const isEdit = Boolean(id);                      // فيه id؟ يبقى وضع تعديل</code></pre>
+  </div>
+
+  <h2>بوابة المصادقة — AuthGate</h2>
+  <div class="box">
+    <p>
+      في <code>src/app/_layout.js</code> — بديل AuthGate في app.dart:
+      بيسمع لحالة الدخول وبحوّل المستخدم تلقائيًا:
+    </p>
+    <pre><code>useEffect(() =&gt; {
+  if (status === 'loading') return;
+  const inAuthGroup = segments[0] === '(auth)';
+  if (status === 'authenticated' &amp;&amp; inAuthGroup) {
+    router.replace('/home');                  // مسجل؟ ادخل التبويبات
+  } else if (status === 'unauthenticated' &amp;&amp; !inAuthGroup) {
+    router.replace('/(auth)/login');          // مش مسجل؟ صفحة الدخول
+  }
+}, [status, segments, router]);</code></pre>
+    <p>
+      <code>replace</code> مش <code>push</code>: بيستبدل الصفحة الحالية —
+      المستخدم مش يقدر يرجع بـ back لصفحة الدخول بعد ما دخل. زي بديل
+      <code>pushReplacement</code>.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) يعني إيه (tabs) بين قوسين؟</summary>
+      <p>مجموعة تنظيمية — بتجمع الملفات لكن مش بتظهر في عنوان الصفحة:
+      (tabs)/home.js بيخدم على /home.</p></details>
+    <details><summary>2) إزاي نمرر id للفورم في وضع التعديل؟</summary>
+      <p>router.push بـ params: { id: ... } وفي الفورم useLocalSearchParams() بنقراه.
+      وجود id معناه وضع تعديل.</p></details>
+    <details><summary>3) ليه replace مش push في بوابة المصادقة؟</summary>
+      <p>عشان نمنع الرجوع بـ back لصفحات الدخول بعد التسجيل — بنستبدل التاريخ.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-10.html">الدرس السابق</a>
+    <a href="lesson-12.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

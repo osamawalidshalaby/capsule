@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 9 — النصوص والثيم — Design System</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 9</span>
+    <h1>النصوص والثيم — نبني Design System</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>ملف واحد للثيم زي فلاتر بالظبط</h2>
+  <div class="box">
+    <p>
+      ملف <code>src/lib/theme.js</code> هو المصدر الوحيد للألوان والمسافات والخطوط —
+      منقول حرفيًا من <code>lib/core/theme/</code> في فلاتر:
+    </p>
+    <pre><code>export const Colors = {
+  primary: '#287D78',      // أخضر بترولي — نفس لون فلاتر
+  background: '#FAF8F3',   // ورق الدفتر
+  water: '#226783',        // حبر سجل المياه
+  danger: '#A5383B',       // حذف وأخطاء
+  ...
+};
+
+export const Spacing = {
+  xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32,
+  radiusMd: 12,          // الأزرار والحقول
+  radiusLg: 16,          // البطاقات
+  touchMin: 48,          // أقل مساحة ضغط لكبار السن
+};</code></pre>
+    <p>
+      القاعدة: أي لون أو مسافة جديدة تتكتب هنا الأول —
+      ممنوع أرقام عشوائية في الشاشات.
+    </p>
+  </div>
+
+  <h2>أنماط النصوص — Typography</h2>
+  <div class="box">
+    <pre><code>export const TextStyles = {
+  screenTitle: { fontSize: 28, fontFamily: Fonts.extraBold, ... },
+  heading:     { fontSize: 20, fontFamily: Fonts.bold, ... },
+  body:        { fontSize: 16, fontFamily: Fonts.regular, ... },
+  small:       { fontSize: 13, ... },
+};</code></pre>
+    <p>
+      الأحجام أكبر من المعتاد — التطبيق موجه لكبار السن (نفس مبدأ فلاتر).
+    </p>
+  </div>
+
+  <h2>خط Cairo — من فلاتر بالظبط</h2>
+  <div class="box">
+    <pre><code>// 1) ملفات الخط نسخناها من فلاتر: assets/fonts/Cairo-*.ttf
+// 2) بنحمّلها مرة واحدة في src/app/_layout.js:
+const [fontsLoaded] = useFonts({
+  Cairo: require('../../assets/fonts/Cairo-Regular.ttf'),
+  'Cairo-SemiBold': require('../../assets/fonts/Cairo-SemiBold.ttf'),
+  'Cairo-Bold': require('../../assets/fonts/Cairo-Bold.ttf'),
+  'Cairo-ExtraBold': require('../../assets/fonts/Cairo-ExtraBold.ttf'),
+});</code></pre>
+    <p>
+      ملحوظة: RN مبيفهمش أوزان الخط المضمن تلقائيًا — فعوّضناها بتسجيل كل وزن
+      باسمه (<code>Cairo-Bold</code>) واستخدام الاسم في الـ styles.
+    </p>
+  </h2>
+
+  <h2>StyleSheet.create — بديل TextStyle/BoxDecoration</h2>
+  <div class="box">
+    <pre><code>const styles = StyleSheet.create({
+  card: {
+    backgroundColor: Colors.surface,          // BoxDecoration(color)
+    borderWidth: 1,                            // BorderSide
+    borderColor: Colors.border,
+    borderRadius: Spacing.radiusMd,           // BorderRadius.circular
+    padding: Spacing.lg,
+  },
+});</code></pre>
+    <p>
+      <code>StyleSheet.create</code> بيتحقق من الأسماء وقت الكتابة وبيحسّن الأداء —
+      كل مكون عندنا فيه styles في آخر الميل، جنب الكود نفسه.
+    </p>
+  </div>
+
+  <h2>الاتجاه RTL للعربية</h2>
+  <div class="box">
+    <p>
+      بدل تفعيل I18nManager (بيحتاج إعادة تشغيل وبيتلخبط)، بنكتب الاتجاه بأيدينا:
+      كل الصفوف بـ <code>flexDirection: 'row-reverse'</code> عشان الترتيب
+      يبدأ من اليمين، والنصوص العربية بتترتب صح تلقائيًا جوه Text.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه بنسجل كل وزن من أوزان Cairo باسم مختلف؟</summary>
+      <p>لأن RN على أندرويد مبيفهمش font weight المضمن تلقائيًا — تسجيل
+      كل ملف باسمه يضمن الظهور الصح.</p></details>
+    <details><summary>2) قيمة radiusMd وtouchMin ولسه؟</summary>
+      <p>radiusMd = 12 للأزرار والحقول، radiusLg = 16 للبطاقات، touchMin = 48
+      أقل مساحة ضغط مريحة لكبار السن.</p></details>
+    <details><summary>3) ليه row-reverse مش row؟</summary>
+      <p>لأن الواجهة عربية RTL — row-reverse بيخلي أول عنصر يبدأ من اليمين.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-08.html">الدرس السابق</a>
+    <a href="lesson-10.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

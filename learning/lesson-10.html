@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 10 — الأزرار وحقول الإدخال والفورمات</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 10</span>
+    <h1>الأزرار وحقول الإدخال والفورمات</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>AppButton — الزرار الموحد</h2>
+  <div class="box">
+    <p>
+      <code>src/shared/AppButton.js</code> — نفس فكرة app_button.dart:
+      أشكال جاهزة + حالات تحميل:
+    </p>
+    <pre><code>const VARIANTS = {
+  primary:   { bg: Colors.primary, text: '#FFFFFF' },
+  secondary: { bg: Colors.surface, text: Colors.primary },
+  danger:    { bg: Colors.danger, text: '#FFFFFF' },
+  ghost:     { bg: 'transparent', text: Colors.primary },
+};
+
+// الاستخدام:
+&lt;AppButton title="تسجيل الدخول" onPress={submit} loading={busy} /&gt;
+&lt;AppButton title="حذف" variant="danger" onPress={confirmDelete} /&gt;</code></pre>
+    <p>
+      جوه المكون بنستخدم <code>Pressable</code> — المكون الأصلي للضغط في RN
+      (بديل ElevatedButton/TextButton). الـ <code>loading</code> بيعرض
+      <code>ActivityIndicator</code> بديل السبينر في فلاتر.
+    </p>
+  </div>
+
+  <h2>AppTextField — حقل الإدخال الموحد</h2>
+  <div class="box">
+    <p><code>src/shared/AppTextField.js</code> — عنوان فوق + حقل + خطأ تحته:</p>
+    <pre><code>&lt;AppTextField
+  label={Strings.emailLabel}
+  value={email}
+  onChangeText={(v) =&gt; setEmail(v)}
+  error={errors.email}
+  ltr={true}                    ← البريد بيترسم إنجليزي LTR
+  keyboardType="email-address"
+  secureTextEntry={true}        ← كلمة المرور + زرار العين
+/&gt;</code></pre>
+    <p>
+      الحقل نفسه <code>TextInput</code> — <strong>controlled component</strong>:
+      قيمته من الحالة وتغييره بيحدث الحالة. زي TextEditingController في فلاتر
+      بس مباشر أكتر.
+    </p>
+  </div>
+
+  <h2>التحقق من الفورم — نفس منطق فلاتر</h2>
+  <div class="box">
+    <p>
+      <code>src/lib/validators.js</code> نفس دوال فلاتر بالظبط — كل دالة بترجع
+      رسالة عربية أو null. وفي الشاشة بنجمع الأخطاء مرة واحدة:
+    </p>
+    <pre><code>function validate() {
+  const found = {};
+  const emailError = emailValidator(email);
+  if (emailError) found.email = emailError;
+  const passwordError = required(password, 'اكتب كلمة المرور');
+  if (passwordError) found.password = passwordError;
+  setErrors(found);
+  return Object.keys(found).length === 0;   // مفيش أخطاء؟ اشتغل
+}</code></pre>
+    <p>
+      وفحص الأرقام العربية الهندية (٠١٢..) موجود زي فلاتر في
+      <code>parseFlexibleInt</code> — بيحولها لأرقام عادية.
+    </p>
+  </div>
+
+  <h2>منتقي الوقت والتاريخ — DateTimePickerAndroid</h2>
+  <div class="box">
+    <p>
+      زي showTimePicker في فلاتر — حزمة <code>@react-native-community/datetimepicker</code>:
+    </p>
+    <pre><code>DateTimePickerAndroid.open({
+  value: new Date(),
+  mode: 'time',
+  is24Hour: false,
+  onChange: (_event, picked) =&gt; {
+    if (!picked) return;                    // المستخدم ألغى
+    const hh = String(picked.getHours()).padStart(2, '0');
+    const mm = String(picked.getMinutes()).padStart(2, '0');
+    setTimes((current) =&gt; current.includes(hh + ':' + mm)
+      ? current                              // من غير تكرار
+      : [...current, hh + ':' + mm].sort());
+  },
+});</code></pre>
+    <p>شوفها كاملة في فورم الدواء: <code>src/screens/medications/MedicationFormScreen.js</code>.</p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) TextInput controlled يعني إيه؟</summary>
+      <p>قيمته مربوطة بالحالة (value={email}) وكل ضغطة بتحدّث الحالة عبر onChangeText —
+      القيمة والمظهر دايمًا متطابقين.</p></details>
+    <details><summary>2) ليه دوال التحقق بترجع رسالة أو null؟</summary>
+      <p>عشان نميز «الحقل سليم» (null) عن «فيه مشكلة» (الرسالة) — نفس شكل
+      validator في فلاتر عشان الكود يتقري بنفس العقلية.</p></details>
+    <details><summary>3) زرار العين في حقل كلمة المرور بيعمل إيه؟</summary>
+      <p>بيقلب secureTextEntry بين true/false عن طريق state بسيط (showPassword) —
+      شوف AppTextField.js.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-09.html">الدرس السابق</a>
+    <a href="lesson-11.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 21 — بناء ميزة كاملة: شاشة الأدوية من الصفر</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 21</span>
+    <h1>بناء ميزة كاملة: شاشة الأدوية من الصفر</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>رحلة الدواء الكاملة — من ضغطة لذكرة إشعار</h2>
+  <div class="box">
+    <pre><code>1. المستخدم يفتح (tabs)/medications.js
+        ↓ (3 أسطر)
+2. MedicationsScreen بتحمل القايمة
+        ↓ useFocusEffect → loadData()
+3. medicationService.fetchMedications() + fetchSchedules()
+        ↓ RLS بيرجع بيانات المستخدم الحالي بس
+4. MedicationCard لكل دواء — مرقمة بأرقام عربية
+5. «إضافة دواء» → /medication-form
+6. الفورم: اسم مع اقتراحات + جرعة + أوقات
+7. حفظ → addMedication → فورًا بعدها الجدولة
+8. scheduleMedicationReminders → إشعارات يومية على الجهاز
+9. router.back() → القايمة بتتحدث من useFocusEffect</code></pre>
+  </div>
+
+  <h2>القايمة — MedicationsScreen</h2>
+  <div class="box">
+    <pre><code>const loadData = useCallback(async () =&gt; {
+  setLoading(true);
+  try {
+    const [meds, scheds] = await Promise.all([
+      medicationService.fetchMedications(),
+      medicationService.fetchSchedules(),
+    ]);
+    setMedications(meds);
+    setSchedules(scheds);
+  } catch (error) {
+    showMessage(Strings.errorGeneric, true);
+  } finally { setLoading(false); }
+}, [userId]);
+
+useFocusEffect(useCallback(() =&gt; { loadData(); }, [loadData]));</code></pre>
+    <p>الحذف بـ Alert.confirmation — نفس AlertDialog في فلاتر:</p>
+    <pre><code>Alert.alert(Strings.confirmDelete, Strings.deleteMedicationQuestion, [
+  { text: Strings.cancel, style: 'cancel' },
+  { text: Strings.delete, style: 'destructive',
+    onPress: async () =&gt; {
+      await medicationService.deleteMedication(medication.id);
+      ...
+      await rescheduleReminders(newMeds, newScheds);   ← جدولة تانية فورًا
+    }},
+]);</code></pre>
+  </div>
+
+  <h2>الفورم — إضافة وتعديل بنفس الشاشة</h2>
+  <div class="box">
+    <pre><code>const { id } = useLocalSearchParams();
+const isEdit = Boolean(id);        // جالنا id؟ يبقى وضع تعديل
+
+// وضع التعديل بنحمل الدواء ومواعيده الأول
+useEffect(() =&gt; {
+  if (!isEdit) return;
+  (async () =&gt; {
+    const [meds, scheds] = await Promise.all([...]);
+    const med = meds.find((m) =&gt; m.id === id);
+    if (med) { setName(med.name); setDosage(med.dosage); ... }
+    setTimes(scheds.filter(s =&gt; s.medication_id === id &amp;&amp; s.is_enabled)
+                  .map(s =&gt; s.reminder_time));
+  })();
+}, [isEdit, id]);</code></pre>
+  </div>
+
+  <h2>الإكمال التلقائي — DrugAutocomplete</h2>
+  <div class="box">
+    <p>
+      المستخدم يكتب «كو» → searchDrugs بيفلتر قايمة الـ 36 دواء
+      (بشكل منطقي مع أمراضه بس) ويظهر 8 اقتراحات، واختيار واحدة بيتعبّى
+      الجرعة الشائعة:
+    </p>
+    <pre><code>// في DrugAutocomplete.js — الفلترة نفسها في lib/egyptianMedications.js
+const suggestions = focused &amp;&amp; value.trim().length &gt; 0
+  ? searchDrugs(value, conditions) : [];
+
+// الاختيار بيرجع للفورم
+onPick={(drug) =&gt; {
+  setName(drug.name);
+  if (dosage.trim().length === 0) setDosage(drug.commonDose);
+}}</code></pre>
+    <p>
+      والبحث بيتسامح مع أشكال الحروف: «أ/إ/ا» و «ة/ه» — دالة
+      <code>normalizeArabic</code> منقولة من فلاتر حرفيًا.
+    </p>
+  </div>
+
+  <h2>أوقات الجرعات — شرائح + منتقي وقت</h2>
+  <div class="box">
+    <pre><code>// إضافة وقت: منتقي نظام + منع التكرار
+DateTimePickerAndroid.open({ mode: 'time', onChange: (_e, picked) =&gt; {
+  if (!picked) return;
+  const hh = String(picked.getHours()).padStart(2, '0');
+  const mm = String(picked.getMinutes()).padStart(2, '0');
+  const time = `${hh}:${mm}`;
+  setTimes((current) =&gt; current.includes(time)
+    ? current : [...current, time].sort());
+}});</code></pre>
+    <p>وبعد الحفظ بنحمّل القايمة من جديد ونعيد الجدولة كلها.</p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) رحلة الدواء من الحفظ للإشعار؟</summary>
+      <p>addMedication يضيف الدواء + مواعيده → نعيد قراءة القايمة →
+      scheduleMedicationReminders تسجل إشعار يومي لكل وقت → النظام بيطلع الإشعار
+      في ميعاده.</p></details>
+    <details><summary>2) addMedication بيرجع إيه وليه؟</summary>
+      <p>الصف المحفوظ كامل بالـ id الجديد (select().single()) — لازم عشان نربط
+      صفوف المواعيد بالدواء.</p></details>
+    <details><summary>3) الاقتراحات بيظهر لها إيه وبيفلتر على إيه؟</summary>
+      <p>بيظهر لما الحقل مش فاضي والمستخدم بيكتب، وبيفلتر على أدوية أمراض
+      المستخدم المسجلة (لو مفيش أمراض بيستعرض الكل).</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-20.html">الدرس السابق</a>
+    <a href="lesson-22.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

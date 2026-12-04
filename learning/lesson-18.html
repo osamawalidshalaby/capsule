@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 18 — النطق الصوتي بالعربي — expo-speech</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 18</span>
+    <h1>النطق الصوتي بالعربي — expo-speech</h1>
+    <span class="stage-badge">المرحلة 4: التذكيرات والصوت 🔊</span>
+  </div>
+
+  <h2>3 أسطر تكفي</h2>
+  <div class="box">
+    <pre><code>import * as Speech from 'expo-speech';
+
+// نطق نص بالعربي — المحرك الصوتي بتاع النظام نفسه
+export function speak(text) {
+  Speech.speak(text, { language: 'ar' });
+}
+
+// إيقاف النطق الحالي
+export function stopSpeaking() {
+  Speech.stop();
+}</code></pre>
+    <p>
+      كل الكود في <code>src/reminders.js</code> — وأسهل بكتير من محرك Kotlin
+      اللي كان في فلاتر (MedicationSpeech.kt: اختيار صوت عربي أوفلاين + قوائم
+      انتظار + تشخيص 12 حالة).
+    </p>
+  </div>
+
+  <h2>نص النطق — نفس صيغة فلاتر بالظبط</h2>
+  <div class="box">
+    <pre><code>// «يا محمود، ده ميعاد دواء كونكور 5mg.»
+export function buildSpeechText(fullName, medicationName) {
+  const first = fullName.trim().split(/\s+/)[0];    // أول كلمة من الاسم
+  return (first ? `يا ${first}، ` : '') + `ده ميعاد دواء ${medicationName}.`;
+}</code></pre>
+    <p>
+      بناء النص بيحصل مرة واحدة عند الجدولة وبيتخزن في
+      <code>data.speech</code> مع الإشعار نفسه — فمش محتاجين نقرأ قاعدة البيانات
+      وقت النطق.
+    </p>
+  </div>
+
+  <h2>السماعة: لما إشعار دواء يوصل والتطبيق شغال</h2>
+  <div class="box">
+    <pre><code>export function listenForReminders() {
+  // 1) الإشعار وصل والشاشة مفتوحة
+  const received = Notifications.addNotificationReceivedListener((n) =&gt; {
+    const data = n.request.content.data;
+    if (data &amp;&amp; data.kind === 'medication' &amp;&amp; data.speech) {
+      speak(data.speech);                 // 🔊 ننطق!
+    }
+  });
+
+  // 2) المستخدم داس على الإشعار نفسه — ننطق برضه
+  const response = Notifications.addNotificationResponseReceivedListener((r) =&gt; {
+    const data = r.notification.request.content.data;
+    if (data &amp;&amp; data.kind === 'medication' &amp;&amp; data.speech) {
+      speak(data.speech);
+    }
+  });
+
+  return function cleanup() { received.remove(); response.remove(); };
+}</code></pre>
+    <p>
+      بنندها مرة واحدة من <code>_layout.js</code> — زي listenForActions في فلاتر.
+    </p>
+  </h2>
+
+  <h2>زرار الاختبار في الإعدادات</h2>
+  <div class="box">
+    <pre><code>// شاشة الإعدادات — نفس زرار «جرّب صوت الدواء» في فلاتر
+&lt;Pressable onPress={() =&gt; speak(Strings.notificationTestSpeech)}&gt;
+  &lt;Ionicons name="volume-high" /&gt;
+  &lt;Text&gt;جرّب صوت الدواء&lt;/Text&gt;
+&lt;/Pressable&gt;
+
+// النص: «ده اختبار صوت تذكير الدواء من كبسولة.»</code></pre>
+    <p>
+      لو مفيش صوت: افتح إعدادات النظام → التطبيقات → استوديو خدمة النطق من جوجل →
+      نزّل بيانات الصوت العربي (زي ما كان في فلاتر).
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) النطق بيشتغل إمتى بالظبط؟</summary>
+      <p>لما إشعار دواء يوصل أو يتضغط عليه والتطبيق شغال (مفتوح أو في الخلفية) —
+      والحد الكامل موثق في الدرس 19.</p></details>
+    <details><summary>2) ليه بنخزن نص النطق في data الإشعار بدل قراءته وقت النطق؟</summary>
+      <p>النص بيتبني مرة واحدة من بيانات المستخدم وقت الجدولة — وقت النطق مش
+      محتاجين شبكة ولا قاعدة بيانات، وبنضمن النص المتطابق مع الإشعار المعروض.</p></details>
+    <details><summary>3) خليت التطبيق ينطق بالعربي إزاي؟</summary>
+      <p>Speech.speak(text, { language: 'ar' }) — بيستخدم محرك النطق المثبت
+      على الجهاز بصوت عربي.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-17.html">الدرس السابق</a>
+    <a href="lesson-19.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

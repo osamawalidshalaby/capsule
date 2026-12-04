@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 13 — Supabase (1): التعريف والمصادقة والأمان</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 13</span>
+    <h1>Supabase (1): التعريف والمصادقة والأمان</h1>
+    <span class="stage-badge">المرحلة 3: Supabase</span>
+  </div>
+
+  <h2>Supabase = قاعدة بيانات + مصادقة + أمان</h2>
+  <div class="box">
+    <p>
+      نفس الباكند المستخدم في نسخة فلاتر — نفس المشروع ونفس الجداول.
+      مكتبة <code>@supabase/supabase-js</code> هي الجسر من تطبيقنا للسيرفر.
+    </p>
+    <pre><code>// src/lib/supabase.js — الملف الوحيد اللي فيه المفاتيح
+import { createClient } from '@supabase/supabase-js';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    storage: AsyncStorage,        // حفظ جلسة الدخول على الجهاز
+    persistSession: true,         // المستخدم مبيسجلش دخول كل مرة
+    detectSessionInUrl: false,    // مالناش دعوة بالويب
+  },
+});</code></pre>
+  </div>
+
+  <h2>ليه مفتاح anon مش سر؟</h2>
+  <div class="box warn">
+    <p>
+      مفتاح <code>anon</code> آمن لأن الحارس الحقيقي هو
+      <span class="term">RLS (Row Level Security)</span> — سياسات في قاعدة البيانات
+      نفسها بتقول: «المستخدم يشوف ويعدل صفوفه هو فقط». حتى لو حد هاجم التطبيق
+      وحاول يقرأ بيانات غيره، القاعدة هترفض.
+      شوف السياسات في <code>supabase/migrations/0001_initial_schema.sql</code>:
+    </p>
+    <pre><code>create policy "Users can view own medications"
+  on public.medications for select
+  using (auth.uid() = user_id);    -- auth.uid() = مين المسجل دخول؟</code></pre>
+  </div>
+
+  <h2>المصادقة — 4 دوال بس</h2>
+  <div class="box">
+    <p>كلها في <code>src/services/authService.js</code>:</p>
+    <table>
+      <tr><th>الدالة</th><th>بتعمل إيه</th></tr>
+      <tr><td><code>signUp(email, password, fullName, conditions)</code></td>
+        <td>حساب جديد — الاسم والأمراض في metadata، والـ Trigger يسجلهم في profiles</td></tr>
+      <tr><td><code>signIn(email, password)</code></td>
+        <td>دخول ببريد وكلمة مرور</td></tr>
+      <tr><td><code>signOut()</code></td><td>خروج + مسح الجلسة</td></tr>
+      <tr><td><code>fetchProfile(userId)</code></td>
+        <td>قراءة الاسم والأمراض من جدول profiles</td></tr>
+    </table>
+    <pre><code>// إنشاء حساب — البيانات الإضافية بتنزل مع الـ metadata
+const { data, error } = await supabase.auth.signUp({
+  email, password,
+  options: { data: { full_name: fullName, chronic_conditions: conditions } },
+});</code></pre>
+    <p>
+      والـ Trigger <code>handle_new_user</code> في القاعدة بيلتقط الـ metadata دي
+      ويعمل صف profiles تلقائيًا — التطبيق مش بيكتب في profiles عند التسجيل أبدًا.
+    </p>
+  </div>
+
+  <h2>رسائل الخطأ الودودة</h2>
+  <div class="box">
+    <p>
+      بدل رسالة إنجليزية تقنية — <code>friendlyError</code> في
+      <code>src/lib/dateTime.js</code> بيحول كود الخطأ لرسالة عربية:
+      <code>invalid_credentials</code> → «البريد أو كلمة المرور مش صحيحة.»
+      — نفس منطق فلاتر بالظبط.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه بنحط anon key في كود التطبيق من غير خوف؟</summary>
+      <p>لأن RLS هو الحارس — سياسات القاعدة بتضمن كل مستخدم يشوف بياناته فقط
+      حتى لو حد استخدم المفتاح بطريقة خبيثة.</p></details>
+    <details><summary>2) الاسم والأمراض المزمنة بيوصلوا لجدول profiles إزاي؟</summary>
+      <p>من خلال user metadata عند signUp + Trigger handle_new_user في القاعدة
+      بيكتبهم في profiles تلقائيًا (migration 0004).</p></details>
+    <details><summary>3) AsyncStorage دور إيه هنا؟</summary>
+      <p>تخزين جلسة الدخول على الجهاز — عشان المستخدم يفضل مسجل حتى بعد
+      قفل التطبيق.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-12.html">الدرس السابق</a>
+    <a href="lesson-14.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

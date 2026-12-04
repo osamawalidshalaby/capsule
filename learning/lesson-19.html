@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 19 — حدود النسخة: إيه كان بكود Kotlin في فلاتر؟</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 19</span>
+    <h1>حدود النسخة: إيه كان بكود Kotlin في فلاتر؟</h1>
+    <span class="stage-badge">المرحلة 4: التذكيرات والصوت 🔊</span>
+  </div>
+
+  <h2>التدوير الصادق — لازم تعرفه قبل المناقشة</h2>
+  <div class="box warn">
+    <p>
+      نسخة فلاتر كان فيها <strong>5 ملفات Kotlin أصلية</strong> تحت
+      <code>android/app/src/main/kotlin/com/kabsoula/capsule/</code> بتنفذ أشياء
+      مستحيلة أو صعبة جدًا من Dart/JS العادي. النسخة البسيطة دي قررت عدم نقلها،
+      وده <strong>تقديم واعي للبساطة</strong> مش نقص معرفة. تعرف إيه اللي اتشال
+      وبديله:
+    </p>
+  </div>
+
+  <h2>إيه كان موجود في فلاتر ومش موجود هنا؟</h2>
+  <div class="box">
+    <table>
+      <tr><th>الميزة في فلاتر</th><th>الملف</th><th>البديل هنا</th></tr>
+      <tr>
+        <td>نطق التذكير والتطبيق مقفول تمامًا (AlarmManager + TTS)</td>
+        <td>MedicationReminders.kt + MedicationSpeech.kt</td>
+        <td>الإشعار بيظهر عادي في أي وقت، والنطق بيشتغل لما التطبيق شغال (expo-speech)</td>
+      </tr>
+      <tr>
+        <td>زرار «تم التناول» على الإشعار نفسه</td>
+        <td>MedicationReminders.kt (broadcast action)</td>
+        <td>تسجيل الجرعة من داخل التطبيق بس (expo-notifications actions محتاجة إعداد معقد)</td>
+      </tr>
+      <tr>
+        <td>صندوق إجراءات صامد + مزامنة بالخلفية (JobScheduler)</td>
+        <td>DoseActionInbox.kt + DoseSyncJobService.kt</td>
+        <td>التسجيل بيتعمل فورًا من التطبيق — أثناء تواجد المستخدم</td>
+      </tr>
+      <tr>
+        <td>إعادة جدولة الإشعارات بعد إعادة تشغيل الجهاز</td>
+        <td>BOOT_COMPLETED receiver</td>
+        <td>expo-notifications بتحافظ على الإشعارات المسجلة في أغلب الحالات</td>
+      </tr>
+    </table>
+  </div>
+
+  <h2>ليه القرار ده مقبول؟</h2>
+  <div class="box">
+    <ul>
+      <li>
+        <strong>متطلب الدكتور كان «React Native عادي وكود بسيط»</strong> —
+        نقل محرك Kotlin كان هيضطرنا نكتب native modules معقدة تشتغل بجسر
+        كامل بين JS وKotlin، وده عكس المطلوب.
+      </li>
+      <li>
+        <strong>الفارق في التجربة صغير:</strong> المستخدم المسجل دخول بيفتح
+        التطبيق عادي في ميعاد الدوا — بينطق له؛ ولو مقفول بيسمع صوت
+        الإشعار ويراه. الفكرة والتقنية (إشعارات محلية + نطق) موجودة وبتشتغل.
+      </li>
+      <li>
+        <strong>الكود بقى قابل للفهم</strong> — ملف reminders.js واحد بسيط بدل
+        5 ملفات Kotlin + جسر MethodChannel + مصادقة خلفية معقدة.
+      </li>
+    </ul>
+  </div>
+
+  <h2>إزاي تدافع عن النقطة دي في المناقشة؟</h2>
+  <div class="box tip">
+    <p>
+      «في فلاتر النطق أثناء التطبيق المقفول كان محتاج كود Android أصلي
+      (AlarmManager + TextToSpeech + صندوق إجراءات صامد). في النسخة البسيطة
+      حافظنا على نفس الفكرة والتقنية — إشعارات مجدولة محليًا + نطق عربي —
+      بأسلوب مستقل عن المنصة بدون كود أصلي، وحددنا بوضوح في README والكود
+      حدود النطق أثناء تشغيل التطبيق. لو المطلوب مستقبلًا يمكن إضافة
+      native module بنفس الأسلوب المتدرج.»
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) اسم الملفات الخمسة Kotlin في فلاتر؟</summary>
+      <p>MainActivity · MedicationReminders · MedicationSpeech · DoseActionInbox ·
+      DoseSyncJobService — كلها تحت android/app/src/main/kotlin/com/kabsoula/capsule/.</p></details>
+    <details><summary>2) إيه اللي اتشال واللي اتضمن في النسخة الجديدة؟</summary>
+      <p>اتشال: النطق بالخلفية الكاملة + زرار الإشعار + صندوق المزامنة.
+      اتضمن: كل الجدولة (يومي ومواعيد) + النطق أثناء تشغيل التطبيق + الاختبار الصوتي.</p></details>
+    <details><summary>3) ليه مش ميزة مفقودة؟</summary>
+      <p>لأنها تخفيض مقصود ومعلن: متطلب المشروع البساطة، والوظيفة الأساسية
+      (تذكير محلي + صوت) شغالة، والحد موثق في README + الدرس 19.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-18.html">الدرس السابق</a>
+    <a href="lesson-20.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

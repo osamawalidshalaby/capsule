@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 23 — المياه والـ Realtime خطوة بخطوة</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 23</span>
+    <h1>المياه والـ Realtime خطوة بخطوة</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>شاشة المياه — أجزاؤها</h2>
+  <div class="box">
+    <ol>
+      <li><b>PageHeading</b> بعنوان «دفتر المياه» وتاريخ النهاردة بالعربي.</li>
+      <li><b>WaterProgressCard</b> — الإجمالي + شريط التقدم + الهدف.</li>
+      <li><b>زرارين سريعين</b> — كوب 250 مل / زجاجة 500 مل.</li>
+      <li><b>سجل النهاردة</b> — FlatList بصفوف: الكمية + الساعة + زرار حذف.</li>
+      <li><b>سماعة Realtime</b> — التحديث الفوري.</li>
+    </ol>
+  </div>
+
+  <h2>الحساب — تلات أسطر</h2>
+  <div class="box">
+    <pre><code>// الإجمالي: مجموع أكواب النهاردة
+const totalMl = logs.reduce((sum, log) =&gt; sum + log.amount_ml, 0);
+
+// النسبة: من الهدف مع قفلها على 100%
+const ratio = goalMl &gt; 0 ? Math.min(totalMl / goalMl, 1) : 0;
+
+// وعرضها في شريط التقدم
+&lt;View style={[styles.fill, { width: `${Math.round(ratio * 100)}%` }]} /&gt;</code></pre>
+    <p>والهدف نفسه بييجي من جدول user_settings — مش رقم ثابت في الكود.</p>
+  </div>
+
+  <h2>إضافة كوب — والرسالة الذكية</h2>
+  <div class="box">
+    <pre><code>async function addWater(amountMl) {
+  try {
+    await waterService.addLog(userId, amountMl);
+    const total = logs.reduce((s, l) =&gt; s + l.amount_ml, 0) + amountMl;
+    if (total &gt;= goalMl) showMessage(Strings.waterGoalReached);  // 🎉
+    else showMessage(Strings.successSaved);
+    loadData();
+  } catch (error) { showMessage(Strings.errorGeneric, true); }
+}</code></pre>
+  </div>
+
+  <h2>الـ Realtime — القلب الحي</h2>
+  <div class="box">
+    <pre><code>// 1) في waterService — سماعة على جدول water_logs لحسابي أنا فقط
+export function subscribeToWaterChanges(userId, onChange) {
+  const channel = supabase.channel('water_logs_live')
+    .on('postgres_changes',
+      { event: '*', schema: 'public', table: 'water_logs',
+        filter: `user_id=eq.${userId}` },
+      () =&gt; onChange())
+    .subscribe();
+  return () =&gt; supabase.removeChannel(channel);
+}
+
+// 2) في الشاشة — فتح عند التشغيل وغلق عند الخروج
+useEffect(() =&gt; {
+  if (!userId) return;
+  const unsubscribe = waterService.subscribeToWaterChanges(userId, loadData);
+  return unsubscribe;
+}, [userId, loadData]);</code></pre>
+    <p>
+      التجربة: أضف صف من لوحة Supabase → الشاشة بتتحدث لوحدها. نفس ميزة
+      «الدرس 24» في فلاتر.
+    </p>
+  </div>
+
+  <h2>الحذف — تأكيد زي فلاتر</h2>
+  <div class="box">
+    <pre><code>Alert.alert(Strings.confirmDelete, Strings.deleteItemQuestion, [
+  { text: Strings.cancel, style: 'cancel' },
+  { text: Strings.delete, style: 'destructive',
+    onPress: async () =&gt; {
+      await waterService.deleteLog(log.id);
+      showMessage(Strings.successDeleted);
+      loadData();
+    }},
+]);</code></pre>
+    <p>
+      ملحوظة: فلاتر كان فيه مسح بـ swipe (Dismissible) — هنا خلييناه زرار
+      حذف واضح، أبسط وأوضح لكبار السن.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) شريط التقدم بيتحسب إزاي ولو المستخدم عدّا الهدف؟</summary>
+      <p>totalMl / goalMl مع Math.min(..., 1) — يعني لو شرب أكتر من الهدف يفضل 100%.</p></details>
+    <details><summary>2) الهدف بيجي منين؟</summary>
+      <p>جدول user_settings (عمود daily_water_goal_ml) — الافتراضي 2000 مل،
+      والمستخدم يغيره من الإعدادات.</p></details>
+    <details><summary>3) أضفت كوب من لوحة Supabase — الشاشة هتعمل إيه؟</summary>
+      <p>سماعة postgres_changes هتلتقط التغيير وتنده loadData — القايمة والإجمالي
+      بيتحدثوا فورًا بدون أي زرار.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-22.html">الدرس السابق</a>
+    <a href="lesson-24.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

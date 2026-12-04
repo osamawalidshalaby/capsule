@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 15 — التحديثات الحية — Realtime في سجل المياه</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 15</span>
+    <h1>التحديثات الحية — Realtime في سجل المياه</h1>
+    <span class="stage-badge">المرحلة 3: Supabase</span>
+  </div>
+
+  <h2>إيه الـ Realtime؟</h2>
+  <div class="box">
+    <p>
+      عشان أي إضافة في جدول المياه — من أي جهاز — توصل فورًا للشاشة المفتوحة
+      من غير refresh. نفس الميزة اللي كانت في فلاتر بـ <code>.stream()</code>،
+      هنا بـ <code>postgres_changes</code>.
+    </p>
+    <p>
+      خطوة مهمة في القاعدة: الجدول لازم يكون مضاف لـ publication الـ Realtime —
+      موجود جاهز في <code>supabase/migrations/0003_appointments_and_realtime.sql</code>.
+    </p>
+  </div>
+
+  <h2>السماعة — في waterService.js</h2>
+  <div class="box">
+    <pre><code>export function subscribeToWaterChanges(userId, onChange) {
+  const channel = supabase
+    .channel('water_logs_live')                        // اسم السماعة
+    .on(
+      'postgres_changes',
+      {
+        event: '*',                                   // أي إضافة/حذف/تعديل
+        schema: 'public',
+        table: 'water_logs',
+        filter: `user_id=eq.${userId}`,               // أكوادي أنا بس
+      },
+      () =&gt; onChange()                                // عند أي تغيير → عد الحمل
+    )
+    .subscribe();
+
+  return function unsubscribe() {
+    supabase.removeChannel(channel);                  // غلق السماعة
+  };
+}</code></pre>
+  </div>
+
+  <h2>الاستخدام في الشاشة</h2>
+  <div class="box">
+    <p>في <code>WaterScreen.js</code> — بنبلش السماعة عند فتح الشاشة ونقفلها عند الخروج:</p>
+    <pre><code>useEffect(() =&gt; {
+  if (!userId) return;
+  const unsubscribe = waterService.subscribeToWaterChanges(userId, loadData);
+  return unsubscribe;          // ← cleanup عند الخروج من الشاشة
+}, [userId, loadData]);</code></pre>
+    <p>
+      لاحظ: السماعة مش بتعالج البيانات بنفسها — بتنده <code>loadData()</code>
+      اللي بتعيد القراءة من القاعدة. أبسط وأضمن من محاولة دمج التغييرات يدويًا.
+    </p>
+  </div>
+
+  <div class="box tip">
+    <strong>للمقارنة مع فلاتر:</strong>
+    هناك كان <code>client.from('water_logs').stream(primaryKey: ['id']).eq(...)</code>
+    بيرسل القايمة كاملة كل تغيير، وهنا بنسمع للحدث ونعيد القراءة — نفس النتيجة
+    بكود أقصر وأسهل شرح في المناقشة.
+  </div>
+
+  <h2>التجربة العملية</h2>
+  <div class="box">
+    <ol>
+      <li>افتح شاشة المياه على المحاكي.</li>
+      <li>من لوحة تحكم Supabase افتح جدول water_logs وأضف صف يدوي بنفس user_id.</li>
+      <li>الشاشة هتتحدث لوحدها في ثواني — من غير أي زرار تحديث.</li>
+    </ol>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) السماعة بتشتغل على مستوى إيه؟</summary>
+      <p>على جدول water_logs مع filter بـ user_id — بس تغييرات حسابي أنا.</p></details>
+    <details><summary>2) ليه بنرجع unsubscribe من useEffect؟</summary>
+      <p>عشان نقفل السماعة عند خروج الشاشة — لو مش قفلينها هتفضل شغالة
+      في الخلفية وتسبب تسريبات.</p></details>
+    <details><summary>3) ليه onChange بتنادي loadData بدل ما تعالج التغيير؟</summary>
+      <p>لأن إعادة القراءة أبسط وأكثر ضمانًا من الدمج اليدوي — مصدر الحقيقة دايمًا القاعدة.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-14.html">الدرس السابق</a>
+    <a href="lesson-16.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

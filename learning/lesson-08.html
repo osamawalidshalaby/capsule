@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 8 — القوائم: map و FlatList و keys</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 8</span>
+    <h1>القوائم: map و FlatList و keys</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>شكلين للقايمة — نستخدم إمتى؟</h2>
+  <div class="box">
+    <table>
+      <tr><th>الشكل</th><th>متى؟</th><th>مثال عندنا</th></tr>
+      <tr><td><code>map</code> جوه ScrollView</td><td>قايمة قصيرة مش بتعمل كتير</td>
+        <td>جرعات النهاردة · قياسات الأسبوع</td></tr>
+      <tr><td><code>FlatList</code></td><td>قايمة طويلة — بيعرض الظاهر بس</td>
+        <td>سجل المياه · أدويتي الكبيرة</td></tr>
+    </table>
+  </div>
+
+  <h2>الشكل الأول: map جوه ScrollView</h2>
+  <div class="box">
+    <p>من الشاشة الرئيسية — جرعات النهاردة:</p>
+    <pre><code>{pending.map((dose) =&gt; (
+  &lt;DoseCard
+    key={dose.medication.id + dose.timeLabel}   ← مفتاح فريد لكل عنصر
+    dose={dose}
+    onTaken={() =&gt; recordDose(dose, 'taken')}
+    onSkipped={() =&gt; recordDose(dose, 'skipped')}
+  /&gt;
+))}</code></pre>
+    <p>
+      زي <code>for</code> جوه <code>children</code> في Column في فلاتر —
+      بس بنكتب <code>map</code> جوه الأقواس.
+    </p>
+  </div>
+
+  <h2>الشكل الثاني: FlatList</h2>
+  <div class="box">
+    <p>من شاشة المياه — سجل أكواب النهاردة:</p>
+    <pre><code>&lt;FlatList
+  data={logs}                          ← البيانات
+  keyExtractor={(log) =&gt; log.id}       ← المفتاح: عمود id من القاعدة
+  renderItem={({ item }) =&gt; (
+    &lt;View style={styles.logRow}&gt;
+      &lt;Text&gt;{item.amount_ml} مل&lt;/Text&gt;
+      &lt;Pressable onPress={() =&gt; confirmDelete(item)}&gt;
+        &lt;Ionicons name="trash-outline" /&gt;
+      &lt;/Pressable&gt;
+    &lt;/View&gt;
+  )}
+/&gt;</code></pre>
+    <p>زي <code>ListView.builder</code> في فلاتر — بيعمل virtualization تلقائي.</p>
+  </div>
+
+  <h2>ليه الـ key مهم؟</h2>
+  <div class="box warn">
+    <p>
+      React بيستخدم الـ key عشان يعرف أي عنصر اتضاف واتمسح عند إعادة الرسم —
+      من غيره ممكن تعرض عناصر مكان بعضها. قاعدتنا: استخدم الـ <code>id</code>
+      من قاعدة البيانات (زي <code>log.id</code>)، ولو مفيش اجمع حاجتين فريدين
+      (<code>med.id + time</code>).
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) بديل ListView.builder إيه؟</summary>
+      <p><code>FlatList</code> — data + renderItem + keyExtractor.</p></details>
+    <details><summary>2) الـ key بيعمل إيه ونتختاره منين؟</summary>
+      <p>بيساعد React يميز كل عنصر عند إعادة الرسم — نختار id فريد من القاعدة.</p></details>
+    <details><summary>3) جرعات النهاردة بتتعرض بـ FlatList ولا map؟ وليه؟</summary>
+      <p>بـ map جوه ScrollView — عددها قليل (أوقات جرعات النهاردة بس) ومحوطها
+      عناصر تانية زي كارت الترحيب.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-07.html">الدرس السابق</a>
+    <a href="lesson-09.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

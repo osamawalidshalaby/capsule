@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 20 — معمارية التطبيق وتنظيم الفولدرات</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 20</span>
+    <h1>معمارية التطبيق وتنظيم الفولدرات</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>الخريطة الكاملة</h2>
+  <div class="box">
+    <pre><code>كبسولة/
+├── app.json                    ← اسم التطبيق والحزمة والإشعارات
+├── supabase/migrations/        ← مخطط قاعدة البيانات (من فلاتر كما هو)
+├── learning/                   ← الكورس ده
+└── src/
+    ├── app/                    ← الراوتر: كل ميل = مسار صفحة (ملفات 3-5 أسطر)
+    │   ├── _layout.js          ← الجذر: الخطوط + الإشعارات + بوابة المصادقة
+    │   ├── index.js            ← شاشة البداية
+    │   ├── (auth)/login.js · register.js
+    │   ├── (tabs)/_layout.js + home · medications · water · health · appointments · history
+    │   └── settings · medication-form · appointment-form · measurement-form
+    ├── screens/                ← الصفحات: كل صفحة = فولدر
+    │   ├── home/HomeScreen.js + components/HomeHero.js
+    │   ├── medications/MedicationsScreen.js · MedicationFormScreen.js + components/DrugAutocomplete.js
+    │   ├── water/WaterScreen.js
+    │   ├── health/HealthScreen.js · MeasurementFormScreen.js
+    │   ├── appointments/AppointmentsScreen.js · AppointmentFormScreen.js
+    │   ├── history/HistoryScreen.js
+    │   ├── settings/SettingsScreen.js + components/ConditionChips.js · WaterGoalDialog.js
+    │   └── auth/login · register (+ components فورم كل واحد)
+    ├── shared/                 ← مكونات مستخدمة في أكتر من صفحة
+    │   └── AppButton · AppTextField · PageWrapper · DoseCard · MedicationCard
+    │       · AppointmentCard · StatusBadge · EmptyState · CapsuleLogo · WaterProgressCard
+    ├── services/               ← طبقة Supabase الوحيدة
+    ├── lib/                    ← أدوات ثابتة: theme · strings · dateTime · validators
+    │   └── egyptianMedications · healthAdvice · vitalsEvaluator · doseHelper · supabase
+    ├── context/AuthContext.js  ← حالة الدخول (الـ Context الوحيد)
+    └── reminders.js            ← التذكيرات والصوت (أهم ملف)</code></pre>
+  </div>
+
+  <h2>قواعد التنظيم</h2>
+  <div class="box">
+    <ul>
+      <li>
+        <strong>كل صفحة فولدر مستقل</strong> — Screen.js + فولدر components/ الخاص بيها:
+        كل فرد في الفريق مسؤول عن فولدر واحد يفهمه ويناقشه.
+      </li>
+      <li>
+        <strong>src/app ملفات رفيعة بس</strong> — 3 أسطر بستوردوا الصفحة الحقيقية
+        من screens — فالكود الفعلي مش متلخبط مع الراوتر.
+      </li>
+      <li>
+        <strong>shared للـ المشترك بين الصفحات، وcomponents جوه الفولدر للخاص</strong>.
+        لو مكون صار مشتركًا، بيتنقل لshared.
+      </li>
+      <li>
+        <strong>مسمى بوضوح:</strong> MedicationFormScreen.js مش form.js — والشاشة
+        والفورم والبطاقة كلها بالاسم الكامل.
+      </li>
+    </ul>
+  </div>
+
+  <h2>طبقات البيانات — نفس فلسفة فلاتر</h2>
+  <div class="box">
+    <pre><code>شاشة (screens)  ←  خدمات (services)  ←  Supabase
+       ↑
+مكونات (shared/components) لا تكلم Supabase مباشرة</code></pre>
+    <p>
+      الشاشة بتطلب «أضف دواء» وبتستقبل النتيجة أو خطأ برسالة عربية —
+      ومحدش بيكتب استعلام جوه واجهة.
+    </p>
+  </div>
+
+  <h2>ملفات lib الثابتة — نسخة من فلاتر حرفيًا</h2>
+  <div class="box">
+    <table>
+      <tr><th>ملفنا</th><th>الأصل في فلاتر</th><th>محتواه</th></tr>
+      <tr><td>theme.js</td><td>core/theme/*</td><td>الألوان والمسافات والخطوط</td></tr>
+      <tr><td>strings.js</td><td>core/constants/app_strings.dart</td><td>كل النصوص العربية</td></tr>
+      <tr><td>validators.js</td><td>core/utils/validators.dart</td><td>قواعد الفورمات</td></tr>
+      <tr><td>vitalsEvaluator.js</td><td>core/utils/vitals_evaluator.dart</td><td>حدود تقييم القياسات</td></tr>
+      <tr><td>egyptianMedications.js</td><td>core/data/egyptian_medications.dart</td><td>36 دواء مصري</td></tr>
+      <tr><td>healthAdvice.js</td><td>core/data/health_advice.dart</td><td>نصايح الأمراض</td></tr>
+      <tr><td>doseHelper.js</td><td>models/dose_helper.dart</td><td>منطق جرعات النهاردة</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه ملفات src/app رفيعة؟</summary>
+      <p>عشان الراوتر منفصل عن الكود: ملف 3 أسطر بستوردوا الشاشة من screens —
+      أي تعديل في الراوتر مش بيلخبط منطق الشاشات.</p></details>
+    <details><summary>2) مكون خاص بصفحة — فين؟ ومكون مشترك — فين؟</summary>
+      <p>الخاص: جوه فولدر الصفحة في components/. المشترك: src/shared/ —
+      وزيادة الاستخدام معناها نقله لshared.</p></details>
+    <details><summary>3) مين الوحيد اللي بيكلم Supabase؟</summary>
+      <p>src/services/ — الشاشات والمكونات بتنده دوال جاهزة بترجع بيانات
+      أو خطأ برسالة عربية.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-19.html">الدرس السابق</a>
+    <a href="lesson-21.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

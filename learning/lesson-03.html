@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 3 — الـ Async في JS: async / await</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 3</span>
+    <h1>الـ Async في JS: async / await</h1>
+    <span class="stage-badge">المرحلة 1: أساسيات JavaScript</span>
+  </div>
+
+  <h2>نفس فكرة Future في Dart بالظبط</h2>
+  <div class="box">
+    <p>
+      أي نداء شبكة (زي قراءة جدول من Supabase) بياخد وقت — فبنستخدم
+      <code>async/await</code> عشان نستنى النتيجة من غير ما نجمّد الشاشة.
+    </p>
+    <pre><code>// Dart
+Future&lt;List&gt; fetchMedications() async {
+  final rows = await client.from('medications').select();
+  return rows;
+}
+
+// JavaScript — نفس الشيء
+export async function fetchMedications() {
+  const { data, error } = await supabase.from('medications').select();
+  if (error) throw error;
+  return data;
+}</code></pre>
+    <p>ده كود حقيقي من <code>src/services/medicationService.js</code>.</p>
+  </div>
+
+  <h2>نمط «data و error» في Supabase</h2>
+  <div class="box">
+    <p>
+      كل دالة في <code>supabase-js</code> بترجع كائن فيه <code>data</code> و <code>error</code>
+      — بنفحص الخطأ الأول وبنرميه (<code>throw</code>) عشان الدالة اللي ناديته تتعامل معاه:
+    </p>
+    <pre><code>const { data, error } = await supabase.from('water_logs').select();
+if (error) throw error;        // فيه مشكلة → نرميها
+return data;                   // كله تمام → بنرجع البيانات</code></pre>
+  </div>
+
+  <h2>try / catch — بديل try/catch في Dart</h2>
+  <div class="box">
+    <p>كل شاشة بتحاط نداءات الشبكة بـ try/catch وبتعرض رسالة عربية ودودة:</p>
+    <pre><code>async function loadData() {
+  setLoading(true);
+  try {
+    setMedications(await medicationService.fetchMedications());
+  } catch (error) {
+    showMessage('حصلت مشكلة غير متوقعة، جرب تاني.', true);
+  } finally {
+    setLoading(false);   // finally بيشتغل في الحالتين — زي Dart بالظبط
+  }
+}</code></pre>
+  </div>
+
+  <h2>تنفيذ نداءات في نفس الوقت</h2>
+  <div class="box">
+    <p>
+      الشاشة الرئيسية محتاجة 5 استعلامات — بننفذهم كلهم مع بعض بـ
+      <code>Promise.all</code> (بديل <code>Future.wait</code>):
+    </p>
+    <pre><code>const [medications, schedules, todayLogs, appointments, waterToday] =
+  await Promise.all([
+    medicationService.fetchMedications(),
+    medicationService.fetchSchedules(),
+    doseService.fetchLogsForDay(now),
+    appointmentService.fetchAppointments(),
+    waterService.fetchTodayLogs(),
+  ]);</code></pre>
+    <p>شوفها في <code>src/screens/home/HomeScreen.js</code>.</p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) بديل Future في JS إيه؟</summary>
+      <p><code>Promise</code> — وبنستناه بـ <code>await</code> جوه دالة <code>async</code>.</p></details>
+    <details><summary>2) ليه بنعمل throw للـ error من Supabase؟</summary>
+      <p>عشان الشاشة اللي نادت الخدمة تقدر تمسكه في catch وتعرض رسالة عربية للمستخدم.</p></details>
+    <details><summary>3) إيه اللي بينفذ 5 نداءات شبكة مع بعض؟</summary>
+      <p><code>Promise.all([...])</code> — وبيرجع النتايج مرتبة بنفس ترتيب النداءات.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-02.html">الدرس السابق</a>
+    <a href="lesson-04.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 5 — إيه هو React؟ Components و JSX</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 5</span>
+    <h1>إيه هو React؟ Components و JSX</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>Component = Widget</h2>
+  <div class="box">
+    <p>
+      نفس فلسفة «كل حاجة ويدجت» في فلاتر — هنا «كل حاجة Component».
+      الفرق: الويدجت دالة build بترجع شجرة، الـ Component دالة بترجع
+      <span class="term">JSX</span> — شكل زي HTML بيوصف الواجهة.
+    </p>
+    <pre><code>// فلاتر: ويدجت
+Text('أهلاً بعودتك', style: AppTextStyles.screenTitle)
+
+// React Native: Component
+&lt;Text style={TextStyles.screenTitle}&gt;أهلاً بعودتك&lt;/Text&gt;</code></pre>
+  </div>
+
+  <h2>مثال حقيقي كامل: StatusBadge</h2>
+  <div class="box">
+    <p>ده <code>src/shared/StatusBadge.js</code> — أصغر مكون في التطبيق:</p>
+    <pre><code>import { StyleSheet, Text, View } from 'react-native';
+
+export default function StatusBadge({ label, color, backgroundColor, style }) {
+  return (
+    &lt;View style={[styles.badge, { backgroundColor }, style]}&gt;
+      &lt;Text style={[styles.text, { color }]}&gt;{label}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+    <p>
+      ملحوظات مهمة:
+    </p>
+    <ul>
+      <li>الدالة بتستقبل <strong>props</strong> — بقوسين { } بنفكها جوه السطر.</li>
+      <li><code>{label}</code> الأقواس دي بتدخل JavaScript جوه JSX (زي <code>$label</code> في Dart).</li>
+      <li><code>styles.badge</code> = <code>StyleSheet.create</code> — بنشرحها في درس 9.</li>
+    </ul>
+  </div>
+
+  <h2>الكومبوننت بيرسم لما الحالة تتغير</h2>
+  <div class="box">
+    <p>
+      في فلاتر <code>setState()</code> بيستدعي <code>build</code> تاني.
+      في React: <code>useState</code> بيغيّر القيمة وReact بيعيد رسم الكومبوننت لوحده.
+      إحنا <strong>مش بننفكر الرسم إبدًا</strong> — بنغير الحالة وبس.
+      ده أهم تحول ذهني من فلاتر.
+    </p>
+  </div>
+
+  <h2>خريطة التحويل السريعة</h2>
+  <div class="box">
+    <table>
+      <tr><th>فلاتر</th><th>React Native</th></tr>
+      <tr><td>StatelessWidget</td><td>دالة عادية بترجع JSX</td></tr>
+      <tr><td>StatefulWidget + setState</td><td>useState</td></tr>
+      <tr><td>Column / Row</td><td>View + flexDirection</td></tr>
+      <tr><td>Text</td><td>Text</td></tr>
+      <tr><td>ElevatedButton</td><td>Pressable (أو AppButton بتاعنا)</td></tr>
+      <tr><td>ListView</td><td>FlatList أو ScrollView + map</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) إيه الـ JSX؟</summary>
+      <p>صيغة زي HTML جوه JavaScript بتوصف الواجهة — بتتترجم لنداءات
+      View/Text/Pressable من react-native.</p></details>
+    <details><summary>2) بنقدمل الرسم إزاي؟</summary>
+      <p>مش بنناديله — بنغير الحالة (useState) وReact بيعيد رسم المكون تلقائيًا.</p></details>
+    <details><summary>3) بديل Row في RN إيه؟</summary>
+      <p><code>&lt;View style={{ flexDirection: 'row-reverse' }}&gt;</code> —
+      بنستخدم row-reverse عشان الترتيب يبقى من اليمين للشمال زي واجهة العربية.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-04.html">الدرس السابق</a>
+    <a href="lesson-06.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

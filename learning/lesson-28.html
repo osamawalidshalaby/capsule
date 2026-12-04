@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 28 — المراجعة الشاملة وخريطة المشروع</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 28</span>
+    <h1>المراجعة الشاملة وخريطة المشروع</h1>
+    <span class="stage-badge">المرحلة 6: جاهزية المناقشة</span>
+  </div>
+
+  <h2>الخريطة — ملف بملف</h2>
+  <div class="box">
+    <table>
+      <tr><th>الملف</th><th>الدرس اللي شرحه</th></tr>
+      <tr><td>src/app/_layout.js</td><td>الخطوط + بوابة المصادقة — درس 11</td></tr>
+      <tr><td>src/app/(tabs)/_layout.js</td><td>التبويبات الستة — درس 11</td></tr>
+      <tr><td>src/reminders.js</td><td>الجدولة والنطق — دروس 17 و18 و19 و25</td></tr>
+      <tr><td>src/context/AuthContext.js</td><td>حالة الدخول — درس 12</td></tr>
+      <tr><td>src/lib/supabase.js</td><td>الاتصال — درس 13</td></tr>
+      <tr><td>src/lib/theme.js · strings.js</td><td>الثيم والنصوص — درس 9</td></tr>
+      <tr><td>src/lib/doseHelper.js</td><td>جرعات النهاردة — درس 22</td></tr>
+      <tr><td>src/lib/vitalsEvaluator.js</td><td>تقييم القياسات — درس 24</td></tr>
+      <tr><td>src/lib/egyptianMedications.js</td><td>الاقتراحات — درس 21</td></tr>
+      <tr><td>src/services/*</td><td>طبقة Supabase — دروس 14 و15 و16</td></tr>
+      <tr><td>src/shared/*</td><td>المكونات الموحدة — دروس 9 و10</td></tr>
+      <tr><td>src/screens/*</td><td>الصفحات — دروس 20 إلى 26</td></tr>
+      <tr><td>supabase/migrations/*</td><td>القاعدة — درس 16</td></tr>
+    </table>
+  </div>
+
+  <h2>أهم 10 أسطر في المشروع</h2>
+  <div class="box">
+    <pre><code>1. supabase.from('medications').select()        ← أول استعلام (درس 14)
+2. .upsert(..., { onConflict: 'medication_id,scheduled_at' })  ← جرعة واحدة مرة واحدة
+3. auth.uid() = user_id                          ← RLS الأمان كله (درس 13)
+4. supabase.auth.signInWithPassword({ email, password })
+5. Notifications.SchedulableTriggerInputTypes.DAILY  ← التذكير اليومي (درس 17)
+6. Speech.speak(text, { language: 'ar' })        ← النطق (درس 18)
+7. supabase.channel('water_logs_live').on('postgres_changes', ...)  ← Realtime (درس 15)
+8. const { data: sub } = supabase.auth.onAuthStateChange(...)   ← حالة الدخول
+9. router.replace('/home')                       ← بوابة المصادقة (درس 11)
+10. computeTodayDoses(medications, schedules, todayLogs, now)   ← قلب الرئيسية (درس 22)</code></pre>
+  </div>
+
+  <h2>مراجعة سريعة — عشر نقاط لازم تتقنها</h2>
+  <div class="box">
+    <ol>
+      <li><b>Component = Widget</b> وJSX بيوصف الواجهة (درس 5).</li>
+      <li><b>useState</b> بديل setState و<b>useEffect</b> بديل initState/dispose (6 و7).</li>
+      <li><b>useFocusEffect</b> عشان التاب يجيب بيانات جديدة كل مرة (7).</li>
+      <li><b>FlatList + key</b> للقايم الطويلة وmap للقصيرة (8).</li>
+      <li><b>theme.js وstrings.js</b> مصدران وحيدان للشكل والنصوص (9).</li>
+      <li><b>الشاشات ← services ← Supabase</b> ما فيش استعلام في الواجهة (14).</li>
+      <li><b>RLS في القاعدة</b> هو الأمان الحقيقي (13).</li>
+      <li><b>الإشعارات محلية على الجهاز</b> — DAILY للجرعات وDATE للمواعيد (17).</li>
+      <li><b>النطق من data الإشعار</b> لما يوصل والتطبيق شغال (18) وحدوده (19).</li>
+      <li><b>أربع حالات لأي شاشة</b> — لا شاشة بيضاء أبدًا (26).</li>
+    </ol>
+  </div>
+
+  <h2>أرقام المشروع — حفظها للمناقشة</h2>
+  <div class="box">
+    <ul>
+      <li><b>8 جداول</b> في القاعدة · <b>7 خدمات</b> في src/services · <b>14 شاشة</b></li>
+      <li><b>6 تبويبات</b> + 4 شاشات منفصلة + بوابة دخول</li>
+      <li><b>36 دواء مصري</b> في قايمة الاقتراحات</li>
+      <li><b>17 لون</b> و<b>8 أنماط نص</b> في الثيم — منقولين من فلاتر حرفيًا</li>
+      <li><b>إشعارين لكل موعد</b> (بيوم + بساعة) و<b>إشعار يومي لكل وقت جرعة</b></li>
+    </ul>
+  </div>
+
+  <div class="box tip">
+    <strong>كلمة أخيرة:</strong> الميزة الحقيقية للمشروع ده مش عدد الشاشات —
+    إنه كود واضح بسيط كل جزء منه قابل للشرح في دقيقة، وكورس learning
+    بيشرح كل قرار. انسخ من الكود وقت المناقشة، وافتح الملف نفسه.
+    بالتوفيق 💊
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-27.html">الدرس السابق</a>
+    <a href="index.html">الفهرس</a>
+  </div>
+</div>
+</body>
+</html>

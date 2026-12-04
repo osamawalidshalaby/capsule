@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 1 — إيه هو React Native وإيه هو JavaScript؟</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 1</span>
+    <h1>إيه هو React Native وإيه هو JavaScript؟</h1>
+    <span class="stage-badge">المرحلة 1: أساسيات JavaScript</span>
+  </div>
+
+  <h2>الفكرة في سطرين</h2>
+  <div class="box">
+    <p>
+      نسخة فلاتر من كبسولة مكتوبة بلغة <span class="term">Dart</span> وبتشغل محرك رسم
+      خاص بيها (Skia) — Flutter بيرسم كل حاجة بنفسه.
+      أما <span class="term">React Native</span> فمكتوبة بـ
+      <span class="term">JavaScript</span>، وبنشرح للنظام نفسه يرسم
+      المكونات الأصلية (Views أصلية لأندرويد وiOS).
+    </p>
+  </div>
+
+  <div class="compare-grid">
+    <div>
+      <h4>Flutter (النسخة القديمة)</h4>
+      <ul>
+        <li>اللغة: Dart</li>
+        <li>الواجهة: Widgets بتترسم بمحرك خاص</li>
+        <li>الهيكل: كل حاجة ويدجت</li>
+        <li>الحالة: Provider</li>
+      </ul>
+    </div>
+    <div>
+      <h4>React Native (النسخة الجديدة)</h4>
+      <ul>
+        <li>اللغة: JavaScript</li>
+        <li>الواجهة: مكونات أصلية من النظام</li>
+        <li>الهيكل: كل حاجة Component</li>
+        <li>الحالة: useState + Context</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Expo — أداة العمل</h2>
+  <div class="box">
+    <p>
+      <span class="term">Expo</span> هي المنصة اللي بنتعمل بيها: بتنظّم المشروع،
+      وبتوفر حزم جاهزة للإشعارات والصوت والخطوط
+      (<code>expo-notifications</code> و <code>expo-speech</code> و <code>expo-font</code>)،
+      وبتبني التطبيق لمتجر جوجل بدون أندرويد ستوديو.
+      ملف <code>app.json</code> هو إعدادات التطبيق (زي AndroidManifest في فلاتر لكن أبسط).
+    </p>
+  </div>
+
+  <h2>إيه اللي محتاج تعرفه عن JavaScript نفسه؟</h2>
+  <div class="box">
+    <p>
+      لو كنت بتكتب Dart، هتحس إن JavaScript أقل صرامة: مفيش أنواع مطلوبة،
+      ومفيش <code>null safety</code> صارم — أنت المسؤول عن الفحص.
+      لكن المفاهيم زيادة: الدوال والمتغيرات والقوائم كلها موجودة وبنفس الافكار.
+    </p>
+    <pre><code>// Dart
+final name = 'محمود';
+String greet(String who) => 'أهلاً يا $who';
+
+// JavaScript — نفس الفكرة
+const name = 'محمود';
+function greet(who) {
+  return 'أهلاً يا ' + who;
+}</code></pre>
+  </div>
+
+  <div class="box tip">
+    <strong>الخلاصة:</strong> React Native = نفس عقلية Flutter (مكونات + حالة + خصائص)
+    بس بالـ JavaScript وبمكونات أصلية من النظام. أول ما تعتاد الفروق الصغيرة،
+    كل خبرتك في فلاتر هتنفعك هنا.
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) الفرق الجوهري بين رسم Flutter ورسم React Native؟</summary>
+      <p>Flutter بيرسم كل حاجة بنفسه بمحرك خاص، أما React Native بيرسل الوصف
+      للنظام وهو اللي يرسم مكونات أصلية.</p></details>
+    <details><summary>2) إيه دور Expo في المشروع؟</summary>
+      <p>بتنظّم المشروع وبتوفر حزم جاهزة (إشعارات، صوت، خطوط) وبتسهل البناء —
+      إعداداتها في app.json.</p></details>
+    <details><summary>3) في أي لغة مكتوب تطبيق كبسولة الحالي؟</summary>
+      <p>JavaScript — كل الملفات بامتداد <code>.js</code> (قرارنا: بدون TypeScript للبساطة).</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="index.html">الفهرس</a>
+    <a href="lesson-02.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

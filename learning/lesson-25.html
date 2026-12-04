@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 25 — المواعيد وإشعاراتها</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 25</span>
+    <h1>المواعيد وإشعاراتها (قبل بيوم وقبل بساعة)</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>البيانات — جدول appointments</h2>
+  <div class="box">
+    <pre><code>doctor_name   'د. أحمد سيد'
+specialty     'باطنة'
+location      'عيادة مدينة نصر'
+notes         'معايا تحاليل الدم'
+appointment_at  '2026-12-05T10:00:00Z'   ← التاريخ والساعة في عمود واحد
+is_completed  false</code></pre>
+    <p>
+      ليه عمود واحد للتاريخ والساعة؟ عشان نحسب منه الإشعارين:
+      تاريخه ناقص 24 ساعة = «قبل بيوم»، وناقص 60 دقيقة = «قبل بساعة».
+    </p>
+  </div>
+
+  <h2>الفورم — منتقي خطوتين</h2>
+  <div class="box">
+    <p>
+      زي showDatePicker + showTimePicker في فلاتر: بنفتح منتقي التاريخ الأول،
+      ولما يختار بنفتح منتقي الساعة فورًا:
+    </p>
+    <pre><code>DateTimePickerAndroid.open({
+  value: when, mode: 'date',
+  onChange: (_e, picked) =&gt; {
+    if (!picked) return;
+    const next = new Date(picked);
+    next.setHours(when.getHours(), when.getMinutes());   // نحافظ على الساعة
+    setWhen(next);
+    DateTimePickerAndroid.open({                          // الخطوة التانية
+      value: next, mode: 'time', is24Hour: false,
+      onChange: (_e2, t) =&gt; { if (t) { ... setWhen(final); } },
+    });
+  },
+});</code></pre>
+    <p>الافتراضي: بكرة الساعة 10:00 — نفس فلاتر.</p>
+  </div>
+
+  <h2>الجدولة — إشعارين لكل موعد</h2>
+  <div class="box">
+    <pre><code>// src/reminders.js — scheduleAppointmentReminders
+for (const appt of appointments) {
+  if (appt.is_completed) continue;              // المكتمل مش محتاج تذكير
+  const at = new Date(appt.appointment_at);
+  const now = Date.now();
+
+  // تذكير قبل بيوم — لو وقته لسه جاي
+  const dayBefore = new Date(at.getTime() - 24 * 60 * 60 * 1000);
+  if (dayBefore.getTime() &gt; now) {
+    const location = appt.location ? ` في ${appt.location}` : '';
+    await scheduleOnce(`appt|${appt.id}|day`,
+      `معادك بكرة مع ${appt.doctor_name}${location}. جهز أوراقك.`, dayBefore);
+  } else {
+    await Notifications.cancelScheduledNotificationAsync(`appt|${appt.id}|day`);
+  }
+
+  // تذكير قبل بساعة — بنفس الأسلوب
+  ...
+}</code></pre>
+    <p>
+      كل إشعار DATE بمرة واحدة ومعرف ثابت — وإذا وقت الإشعار عدى بنلغيه
+      بدل ما نسيب إشعار في الماضي.
+    </p>
+  </div>
+
+  <h2>تقسيم الشاشة — نفس فلاتر</h2>
+  <div class="box">
+    <pre><code>const now = new Date();
+const upcoming      = appointments.filter(a =&gt; !a.is_completed &amp;&amp; new Date(a.appointment_at) &gt; now);
+const pastUncertain = appointments.filter(a =&gt; !a.is_completed &amp;&amp; new Date(a.appointment_at) &lt;= now);
+const completed     = appointments.filter(a =&gt; a.is_completed);</code></pre>
+    <p>
+      وكارت الموعد «ورقة الزيارة»: رأس ملون بشارة اليوم والساعة + جسم
+      بتفاصيل الدكتور + شارة الحالة («موعد جاي» / «الزيارة لسه مش مؤكدة» / «تم الكشف»).
+      وزرار تأكيد الكشف بعد الزيارة.
+    </p>
+  </div>
+
+  <h2>موعد على الصفحة الرئيسية</h2>
+  <div class="box">
+    <p>
+      الرئيسية بتعرض أقرب موعد مش مكتمل كقراءة فقط (من غير أزرار) —
+      لأن AppointmentCard بيتعامل معاينة بس لما مفيش callbacks.
+      نفس سلوك فلاتر بالظبط.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه التاريخ والساعة في عمود واحد (timestamptz)؟</summary>
+      <p>لأن الإشعارين بيحتسبوا منه بنفس الطريقة: ناقص 24 ساعة (بيوم)
+      وناقص 60 دقيقة (بساعة) — قيمة واحدة أكثر دقة من عمودين منفصلين.</p></details>
+    <details><summary>2) المستخدم علّم الموعد «تم الكشف» — بتحصل إيه؟</summary>
+      <p>is_completed = true في القاعدة، وإعادة الجدولة بتخطي إشعاراته —
+      المكتمل مش بيتجدول أبدًا.</p></details>
+    <details><summary>3) الموعد اتعمل قبل أقل من ساعة — هيتجدول إشعار الساعة؟</summary>
+      <p>لأ — وقت الإشعار عدى بالفعل فبنلغي الجدولة بدل ما نضيف إشعار في الماضي.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-24.html">الدرس السابق</a>
+    <a href="lesson-26.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

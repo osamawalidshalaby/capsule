@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 22 — جرعات النهاردة — منطق doseHelper</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 22</span>
+    <h1>جرعات النهاردة — منطق doseHelper</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>المدخلات الثلاثة</h2>
+  <div class="box">
+    <pre><code>// src/lib/doseHelper.js — منقول من dose_helper.dart
+export function computeTodayDoses(medications, schedules, todayLogs, now) {
+  const doses = [];
+  for (const med of medications) {
+    if (!med.is_active) continue;                    // المتوقف مستثنى
+
+    for (const schedule of schedules) {
+      if (schedule.medication_id !== med.id) continue;
+      if (!schedule.is_enabled) continue;
+
+      // بنبني وقت الجرعة النهاردة من نص "08:30"
+      const t = parseTime(schedule.reminder_time);
+      const scheduledAt = timeOn(now, t.hour, t.minute);
+
+      // ندور على سجل بنفس اللحظة (نفس الدواء + نفس الموعد)
+      let matchingLog = null;
+      for (const log of todayLogs) {
+        if (log.medication_id === med.id &amp;&amp;
+            new Date(log.scheduled_at).getTime() === scheduledAt.getTime()) {
+          matchingLog = log; break;
+        }
+      }
+
+      // الحالة: مسجلة؟ متأخرة؟ جاية؟
+      let status;
+      if (matchingLog) status = matchingLog.status === 'taken' ? 'taken' : 'skipped';
+      else if (scheduledAt.getTime() &lt; now.getTime()) status = 'late';
+      else status = 'upcoming';
+
+      doses.push({ medication: med, schedule, scheduledAt, status, ... });
+    }
+  }
+  doses.sort((a, b) =&gt; a.scheduledAt.getTime() - b.scheduledAt.getTime());
+  return doses;
+}</code></pre>
+  </div>
+
+  <h2>الحالات الأربعة وشكلها</h2>
+  <div class="box">
+    <table>
+      <tr><th>الحالة</th><th>متى؟</th><th>الشارة</th><th>أزرار؟</th></tr>
+      <tr><td>upcoming</td><td>ميعادها لسه جاي</td><td>رمادي «قادمة»</td><td>تناولتها / تخطي</td></tr>
+      <tr><td>late</td><td>ميعادها عدى من غير تسجيل</td><td>برتقالي «متأخرة»</td><td>تناولتها / تخطي</td></tr>
+      <tr><td>taken</td><td>سجلها متناولة</td><td>أخضر «تم تناولها»</td><td>مش موجودة</td></tr>
+      <tr><td>skipped</td><td>سجلها متخطاة</td><td>برتقالي «تم تخطيها»</td><td>مش موجودة</td></tr>
+    </table>
+    <p>
+      الشكل مش موجود كلاس زي فلاتر — المااب <code>DOSE_STATUS_STYLE</code>
+      بيربط الحالة بالنص واللون، وDoseCard بيقرا منه.
+    </p>
+  </div>
+
+  <h2>ليه المنطق خالص (Pure) وليه ده مهم؟</h2>
+  <div class="box tip">
+    <p>
+      الدالة مش بتلمس شبكة ولا Supabase ولا React — بياخد قوائم ويرجع قائمة.
+      ده معناه: سهل نفهمه، سهل نشرحه، وممكن يُستخدم من أي شاشة
+      (الرئيسية بتستخدمه، والسجل بيستخدم نفس الفكرة للأسبوع).
+    </p>
+  </div>
+
+  <h2>تسجيل جرعة — الرحلة كاملة</h2>
+  <div class="box">
+    <pre><code>// في HomeScreen.js
+async function recordDose(dose, status) {
+  try {
+    // upsert في medication_logs — نفس الدواء + نفس اللحظة = صف واحد
+    await doseService.recordDose(userId, dose.medication.id,
+                                 dose.scheduledAt, status);
+    showMessage(status === 'taken' ? Strings.successMarkedTaken
+                                   : Strings.successMarkedSkipped);
+    loadData();                        // ← القايمة بتتحدث والحالة بتتبدل
+  } catch (error) { showMessage(Strings.errorGeneric, true); }
+}</code></pre>
+    <p>
+      <code>scheduledAt</code> هو الموعد المقصود للجرعة (8:30 ص النهاردة مثلًا)
+      مش وقت الضغط على الزرار — عشان السجل يبقى قابل للتفريد والفحص يوم بيوم.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) الجرعة بتبقى «متأخرة» إمتى؟</summary>
+      <p>لما ميعادها (اليوم + الساعة) يكون عدى والتطبيق مالقاش صف سجل لها
+      في medication_logs للنهاردة.</p></details>
+    <details><summary>2) ليه بنقارن getTime() بالظبط مش بس النص "08:30"؟</summary>
+      <p>عشان بنفرق بين نفس الوقت في أيام مختلفة، وأيضًا جرعتين لنفس الوقت
+      لكن أيام مختلفة — الموعد الكامل هو المفتاح مش النص.</p></details>
+    <details><summary>3) الفرق بين scheduledAt ووقت الضغط؟</summary>
+      <p>scheduledAt = الموعد المفروض للجرعة (بيتخزن)، وقت الضغط = لحظة التسجيل
+      (بيسجله القاعدة تلقائيًا في recorded_at).</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-21.html">الدرس السابق</a>
+    <a href="lesson-23.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

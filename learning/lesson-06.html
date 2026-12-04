@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 6 — Props و State — useState</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 6</span>
+    <h1>Props و State — useState</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>Props — البيانات الواردة من الأب</h2>
+  <div class="box">
+    <p>
+      زي constructor الويدجت في فلاتر: الاب بيبعت البيانات والابن بيقراها.
+      مثال حقيقي — ننادي <code>DoseCard</code> من الشاشة الرئيسية:
+    </p>
+    <pre><code>&lt;DoseCard
+  dose={dose}                                  ← الجرعة نفسها
+  onTaken={() =&gt; recordDose(dose, 'taken')}     ← دالة تشتغل عند الضغط
+  onSkipped={() =&gt; recordDose(dose, 'skipped')}
+/&gt;
+
+// وجوه DoseCard.js بنفك الـ props من الـ parameter
+export default function DoseCard({ dose, onTaken, onSkipped }) { ... }</code></pre>
+    <p>
+      ملحوظة مهمة: الدوال ممكن تبقى props — ده بديل الـ callbacks
+      (<code>VoidCallback</code>) في فلاتر.
+    </p>
+  </div>
+
+  <h2>State — البيانات اللي بتتغير جوه المكون</h2>
+  <div class="box">
+    <pre><code>import { useState } from 'react';
+
+// شكل عام: [القيمة, دالة التغيير] = useState(القيمة الابتدائية)
+const [busy, setBusy] = useState(false);
+
+// عند التغيير: ننادي الدالة — وReact بيعيد الرسم لوحده
+async function record(action) {
+  if (busy) return;
+  setBusy(true);          // ← زرار انعطل
+  try {
+    await action();
+  } finally {
+    setBusy(false);       // ← زرار رجع يشتغل
+  }
+}</code></pre>
+    <p>
+      ده نفس الـ <code>setState(() =&gt; _saving = true)</code> في
+      <code>lib/widgets/dose_card.dart</code> في فلاتر — نفس الملف
+      هنا في <code>src/shared/DoseCard.js</code>.
+    </p>
+  </div>
+
+  <h2>الحالة في شاشة كاملة</h2>
+  <div class="box">
+    <p>شاشة «أدويتي» بتحتفظ بحالة القايمة والتحميل:</p>
+    <pre><code>const [loading, setLoading] = useState(false);
+const [medications, setMedications] = useState([]);
+
+async function loadData() {
+  setLoading(true);
+  const meds = await medicationService.fetchMedications();
+  setMedications(meds);      // ← القايمة بتتحدث والشاشة بتترسم
+  setLoading(false);
+}</code></pre>
+  </div>
+
+  <div class="box warn">
+    <strong>قاعدة ذهبية:</strong> متغيرات الحالة مش بنتغير بالمساواة المباشرة
+    (<code>medications.push(...)</code> مش هتحديث الشاشة) — لازم دالة الـ setter
+    بقيمة جديدة: <code>setMedications([...medications, newMed])</code>.
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) إيه الفرق بين props و state؟</summary>
+      <p>props = بيانات جاية من الأب (قراءة فقط). state = بيانات داخلية بتتغير
+      وبيعيد رسم المكون عند تغييرها.</p></details>
+    <details><summary>2) ليه بنمرر دوال كـ props؟</summary>
+      <p>عشان المكون الابن يبلغ الأب بحدث (دوس تناولتها) — الأب هو صاحب
+      منطق التسجيل في Supabase. زي onPressed callbacks في فلاتر.</p></details>
+    <details><summary>3) ليه setMedications([...medications, newMed]) ومش push؟</summary>
+      <p>لأن React بيكتشف التغيير بالمقارنة المرجعية — محتاج قيمة جديدة (مصفوفة جديدة)
+      عشان يعيد الرسم.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-05.html">الدرس السابق</a>
+    <a href="lesson-07.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

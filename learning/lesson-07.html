@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 7 — useEffect ودورة الحياة</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 7</span>
+    <h1>useEffect ودورة الحياة</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>بديل initState و dispose</h2>
+  <div class="box">
+    <p>
+      في فلاتر: <code>initState</code> بيشتغل مرة عند الإنشاء، و
+      <code>dispose</code> عند الإزالة. في React: <code>useEffect</code>
+      بيشتغل بعد الرسم، والـ return بتاعه بيشتغل عند الإزالة.
+    </p>
+    <pre><code>// فلاتر
+@override
+void initState() {
+  super.initState();
+  loadData();
+}
+
+// React Native — نفس المعنى
+useEffect(() =&gt; {
+  loadData();
+}, []);        ← مصفوفة فاضية = شغل مرة واحدة بس زي initState</code></pre>
+  </div>
+
+  <h2>مثال حقيقي: سماعة الـ Realtime في شاشة المياه</h2>
+  <div class="box">
+    <p>
+      من <code>src/screens/water/WaterScreen.js</code> — بنفتح سماعة عند
+      فتح الشاشة وبنقفلها عند الخروج:
+    </p>
+    <pre><code>useEffect(() =&gt; {
+  if (!userId) return;
+  // فتح السماعة
+  const unsubscribe = waterService.subscribeToWaterChanges(userId, loadData);
+  // الـ return = dispose: بيتنفذ عند خروج الشاشة
+  return unsubscribe;
+}, [userId, loadData]);</code></pre>
+    <p>
+      مصفوفة الاعتماديات <code>[userId, loadData]</code> معناها: أعد فتح
+      السماعة لو userId أو loadData اتغيروا — ده بديل الـ listener إدارة في فلاتر.
+    </p>
+  </div>
+
+  <h2>ثلاث حالات للمصفوفة</h2>
+  <div class="box">
+    <table>
+      <tr><th>المصفوفة</th><th>متى يشتغل؟</th><th>استخدامه عندنا</th></tr>
+      <tr><td><code>[]</code></td><td>مرة واحدة</td><td>تحميل أولي · تهيئة الإشعارات</td></tr>
+      <tr><td><code>[x]</code></td><td>عند تغير x</td><td>تحميل بيانات المستخدم بعد الدخول</td></tr>
+      <tr><td>من غير مصفوفة</td><td>بعد كل رسم</td><td>مش بنستخدمه — مكلف</td></tr>
+    </table>
+  </div>
+
+  <h2>التاب فتح؟ useFocusEffect</h2>
+  <div class="box">
+    <p>
+      useEffect مبيشتغلش تاني لما ترجع لتاب — عشان كده الشاشات الرئيسية
+      بتستخدم <code>useFocusEffect</code> من expo-router: بتشتغل كل مرة
+      التاب يتفتح:
+    </p>
+    <pre><code>useFocusEffect(
+  useCallback(() =&gt; {
+    loadData();     // كل مرة ترجع لتبويب أدويتي، البيانات بتتحدث
+  }, [loadData])
+);</code></pre>
+    <p>ده بديل الـ IndexedStack + refresh في main_shell.dart في فلاتر.</p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) يعني إيه return جوه useEffect؟</summary>
+      <p>دالة التنظيف (cleanup) — بتنادى عند خروج المكون أو قبل إعادة التشغيل —
+      بديل dispose في فلاتر.</p></details>
+    <details><summary>2) ليه شاشة المياه بتستخدم useEffect و useFocusEffect مع بعض؟</summary>
+      <p>useFocusEffect للتحميل عند فتح التاب، useEffect لإدارة سماعة الـ Realtime
+      (فتح وغلق بنفس عمر المكون).</p></details>
+    <details><summary>3) يعني إيه مصفوفة فاضية في useEffect؟</summary>
+      <p>شغل مرة واحدة بعد أول رسم — نفس initState.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-06.html">الدرس السابق</a>
+    <a href="lesson-08.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

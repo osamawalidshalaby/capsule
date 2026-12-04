@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 24 — صحتي — المقيّم الطبي المبسط</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 24</span>
+    <h1>صحتي — المقيّم الطبي المبسط</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>الفكرة: دوال خالصة بتقيّم القراءة</h2>
+  <div class="box">
+    <p>
+      <code>src/lib/vitalsEvaluator.js</code> — منقول حرفيًا من
+      vitals_evaluator.dart. بتاخد قراءة وترجع نتيجة جاهزة للعرض:
+    </p>
+    <pre><code>export function evaluateBp(systolic, diastolic) {
+  if (systolic &gt;= 180 || diastolic &gt;= 110) {
+    return { level: 'critical',        // طوارئ!
+      headline: 'ضغطك عالي جدًا',
+      advice: 'متستناش — روح أقرب طوارئ حالاً، وياك علبة أدويتك.',
+      needsDoctorVisit: true, isEmergency: true };
+  }
+  if (systolic &gt;= 140 || diastolic &gt;= 90) {
+    return { level: 'high', ... };     // عالي — زيارة دكتور
+  }
+  if (systolic &gt;= 130 || diastolic &gt;= 85) {
+    return { level: 'slightlyHigh', ... };  // مرتفع شوية
+  }
+  ... واطي / واطي جدًا / طبيعي
+}</code></pre>
+    <p>
+      والسكر عنده حدود مختلفة صايم وعشوائي، والنبض له حدود نفسه —
+      كل التفاصيل في الملف بجدول في آخر الدرس.
+    </p>
+  </div>
+
+  <h2>الجدول الواحد للأنواع الثلاثة</h2>
+  <div class="box">
+    <p>
+      جدول <code>vital_measurements</code> بعمود <code>type</code> —
+      والفورم بيبني الحقول حسب أمراض المستخدم:
+    </p>
+    <table>
+      <tr><th>type</th><th>الأعمدة المستخدمة</th><th>شرط القاعدة</th></tr>
+      <tr><td>bp</td><td>systolic + diastolic</td><td>60–300 / 30–200 والاتنين مطلوبين</td></tr>
+      <tr><td>sugar</td><td>value + context (صايم/عشوائي)</td><td>value &gt; 0</td></tr>
+      <tr><td>pulse</td><td>value</td><td>value &gt; 0</td></tr>
+    </table>
+  </div>
+
+  <h2>نافذة النتيجة — بعد الحفظ مباشرة</h2>
+  <div class="box">
+    <pre><code>// الحفظ → نقرا الصف المُعاد من القاعدة → نقيّمه → نعرض النافذة
+const saved = await vitalService.addMeasurement(userId, measurement);
+setResult(evaluateVital(saved));     // Modal بيفتح بنتيجة جاهزة
+
+// النافذة فيها VitalResultCard: العنوان + شارة الطوارئ/الزيارة + النصيحة
+// + «كرر القياس بعد راحة ٥ دقايق» — نفس فلاتر بالظبط
+&lt;Modal visible={result !== null} transparent animationType="fade"&gt;
+  {result ? &lt;VitalResultCard status={result} /&gt; : null}
+  &lt;AppButton title="تمام" onPress={() =&gt; { setResult(null); router.back(); }} /&gt;
+&lt;/Modal&gt;</code></pre>
+  </div>
+
+  <h2>شاشة صحتي — 3 أقسام</h2>
+  <div class="box">
+    <ul>
+      <li><b>آخر قياساتك</b> — بطاقة لكل مرض مسجل بأحدث قراءة له وشارتها الملونة.</li>
+      <li><b>نصايح لمرضك</b> — من healthAdvice.js بنفس مفاتيح الأمراض (bp/sugar/heart) + نصايح عامة + إخلاء مسؤولية.</li>
+      <li><b>قياسات آخر ٧ أيام</b> — صفوف قصيرة بمقيّم القارئة: «ضغط ١٣٠/٨٥ — طبيعي».</li>
+    </ul>
+    <p>
+      ملحوظة: لو مفيش أمراض مسجلة، الشاشة بتقول «سجلها من الإعدادات» —
+      لأن القياسات بتتعرض حسب أمراض المستخدم (نفس سلوك فلاتر).
+    </p>
+  </div>
+
+  <h2>الحدود الطبية المبسطة</h2>
+  <div class="box">
+    <table>
+      <tr><th>القياس</th><th>طبيعي</th><th>انتباه</th><th>خطر</th></tr>
+      <tr><td>ضغط</td><td>90–139 / 60–89</td><td>130+ / 85+ مرتفع شوية، 140+/90+ عالي</td><td>180+/110+ طوارئ</td></tr>
+      <tr><td>سكر صايم</td><td>70–99</td><td>100–125 مرتفع شوية، 126+ عالي</td><td>250+ عالي جدًا</td></tr>
+      <tr><td>سكر عشوائي</td><td>70–139</td><td>140–199 عالي</td><td>200+ عالي جدًا</td></tr>
+      <tr><td>نبض</td><td>60–100</td><td>101–110 سريع شوية، 111–130 سريع</td><td>&gt;130 سريع جدًا</td></tr>
+      <tr><td>هبوط السكر</td><td>—</td><td>&lt;70 واطي</td><td>&lt;54 واطي جدًا — طوارئ</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه المقيّم دوال خالصة؟</summary>
+      <p>من غير شبكة ولا React — سهلة الفهم والاختبار والاستخدام من أي شاشة،
+      ونفس القيم بتظهر في نافذة النتيجة وشاشة صحتي والسجل.</p></details>
+    <details><summary>2) قراءة الضغط 185/115 بتطلع إيه؟</summary>
+      <p>level= «critical» مع شارة «روح الطوارئ حالاً» + نصيحة الطوارئ —
+      لأن 185 ≥ 180 أو 115 ≥ 110.</p></details>
+    <details><summary>3) مين اللي بيمنع قيم مستحيلة؟</summary>
+      <p>حاجتين: validators في التطبيق قبل الإرسال، وcheck constraints في القاعدة
+      نفسها — حماية مزدوجة زي ما كانت في فلاتر.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-23.html">الدرس السابق</a>
+    <a href="lesson-25.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

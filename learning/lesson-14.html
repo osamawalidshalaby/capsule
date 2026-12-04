@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 14 — Supabase (2): CRUD وطبقة الـ Services</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 14</span>
+    <h1>Supabase (2): CRUD وطبقة الـ Services</h1>
+    <span class="stage-badge">المرحلة 3: Supabase</span>
+  </div>
+
+  <h2>القاعدة المعمارية</h2>
+  <div class="box warn">
+    <p>
+      <strong>الشاشات لا تتكلم مع Supabase مباشرة.</strong>
+      كل نداء بيمر من <code>src/services/</code> — الشاشة بتنده دالة واضحة زي
+      <code>addMedication()</code> ومش تعرف مين الجدول ولا شكل الاستعلام.
+      ده نفس قاعدة فلاتر، وبيخلي استبدال Supabase مستقبلًا سهل جدًا.
+    </p>
+  </div>
+
+  <h2>العمليات الأربعة على جدول</h2>
+  <div class="box">
+    <pre><code>// READ — مع ترتيب
+const { data, error } = await supabase
+  .from('medications').select()
+  .order('created_at', { ascending: false });
+
+// CREATE — select().single() بيرجع الصف كامل بالـ id الجديد
+const { data: savedMed } = await supabase
+  .from('medications')
+  .insert({ user_id: userId, name, dosage, notes, is_active: true })
+  .select().single();
+
+// UPDATE — eq = where
+await supabase.from('medications')
+  .update({ is_active: false }).eq('id', medicationId);
+
+// DELETE
+await supabase.from('medications').delete().eq('id', medicationId);</code></pre>
+    <p>كل ده في <code>src/services/medicationService.js</code> — منقول من فلاتر.</p>
+  </div>
+
+  <h2>فلترة بالتاريخ — سجلات يوم أو أسبوع</h2>
+  <div class="box">
+    <pre><code>// سجلات النهاردة: من أول الليل لحد أول الليل بكرة (gte / lt)
+const rangeStart = new Date(y, m, d);
+const rangeEnd = new Date(y, m, d + 1);
+
+const { data } = await supabase
+  .from('water_logs').select()
+  .gte('logged_at', rangeStart.toISOString())
+  .lt('logged_at', rangeEnd.toISOString())
+  .order('logged_at', { ascending: false });</code></pre>
+    <p>
+      <code>toISOString()</code> بترسل التوقيت بصيغة معيارية للقاعدة —
+      زي utcIso في date_time_helper.dart.
+    </p>
+  </div>
+
+  <h2>upsert — أهم عملية في سجل الجرعات</h2>
+  <div class="box">
+    <p>
+      جدول <code>medication_logs</code> فيه قيد فريد:
+      <code>unique(medication_id, scheduled_at)</code> — نفس الجرعة مرة واحدة.
+      فبنستخدم upsert: «ضيف لو مش موجود، حدّث لو موجود»:
+    </p>
+    <pre><code>// src/services/doseService.js
+const { data } = await supabase
+  .from('medication_logs')
+  .upsert(
+    { user_id, medication_id, scheduled_at, status: 'taken' },
+    { onConflict: 'medication_id,scheduled_at' }   ← بنحدد القيد الفريد
+  )
+  .select().single();</code></pre>
+    <p>
+      الفايدة: لو المستخدم غيّر رأيه (تناولتها → تخطي) نفس الاستعلام بيحدث الصف
+      بدل ما يضيف تكرار.
+    </p>
+  </div>
+
+  <h2>الخدمات السبعة عندنا</h2>
+  <div class="box">
+    <table>
+      <tr><th>الملف</th><th>الجدول</th><th>الشاشات اللي بتستخدمه</th></tr>
+      <tr><td>authService.js</td><td>auth + profiles</td><td>الدخول · الإعدادات</td></tr>
+      <tr><td>medicationService.js</td><td>medications + schedules</td><td>أدويتي · الرئيسية</td></tr>
+      <tr><td>doseService.js</td><td>medication_logs</td><td>الرئيسية · السجل</td></tr>
+      <tr><td>waterService.js</td><td>water_logs</td><td>المياه · السجل</td></tr>
+      <tr><td>appointmentService.js</td><td>appointments</td><td>المواعيد · الرئيسية</td></tr>
+      <tr><td>vitalService.js</td><td>vital_measurements</td><td>صحتي · السجل</td></tr>
+      <tr><td>settingsService.js</td><td>user_settings</td><td>الإعدادات · المياه</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه select().single() بعد insert؟</summary>
+      <p>عشان القاعدة ترجع الصف المحفوظ كامل بالـ id المولّد — محتاجينه نربط
+      مواعيد الجرعات بالدواء الجديد.</p></details>
+    <details><summary>2) upsert بيعمل إيه ومين اللي بيحدد «نفس الصف»؟</summary>
+      <p>يضيف لو مش موجود ويحدث لو موجود — بنحدد القيد الفريد في onConflict:
+      نفس الدواء + نفس الموعد = صف واحد.</p></details>
+    <details><summary>3) ليه الشاشات مش بتكلم Supabase مباشرة؟</summary>
+      <p>طبقة services بتعزل الاستعلامات: قراءة أسهل، تغيير الباكند لاحقًا بدون
+      لمس الشاشات، وكل شاشة بتقرا دوال واضحة.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-13.html">الدرس السابق</a>
+    <a href="lesson-15.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

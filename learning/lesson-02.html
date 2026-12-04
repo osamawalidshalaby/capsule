@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 2 — أساسيات JS: المتغيرات والدوال والمصفوفات</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 2</span>
+    <h1>أساسيات JS: المتغيرات والدوال والمصفوفات</h1>
+    <span class="stage-badge">المرحلة 1: أساسيات JavaScript</span>
+  </div>
+
+  <h2>المتغيرات: const و let</h2>
+  <div class="box">
+    <pre><code>const appName = 'كبسولة';   // ثابتة — مش بتتغير (زي final في Dart)
+let busy = false;            // متغيرة — بتتغير (زي var العادية)
+
+// مفيش أنواع مكتوبة — JS بيحدد النوع لوحده
+const goalMl = 2000;         // number
+const name = 'محمود';        // string
+const isDone = true;         // boolean
+const nothing = null;        // فراغ (زي null)</code></pre>
+    <p>القاعدة عندنا: استخدم <code>const</code> دايمًا، و<code>let</code> بس لما لازم تتغير.</p>
+  </div>
+
+  <h2>الدوال — شكلين</h2>
+  <div class="box">
+    <pre><code>// الشكل العادي — زي Dart
+function required(value, message) {
+  if (!value || value.trim().length === 0) return message;
+  return null;
+}
+
+// الشكل السهمي (arrow function) — مختصر، بنستخدمه كتير
+const add = (a, b) => a + b;</code></pre>
+    <p>شوف الدوال الحقيقية في <code>src/lib/validators.js</code> — نفس الدوال المنقولة من فلاتر.</p>
+  </div>
+
+  <h2>المصفوفات — أهم 4 عمليات</h2>
+  <div class="box">
+    <p>دي أهم حاجة تتقنها — كل الشاشات بتستخدمها:</p>
+    <pre><code>const meds = [
+  { name: 'كونكور', dosage: 'قرص صباحاً', is_active: true },
+  { name: 'جلوكوفاج', dosage: '', is_active: false },
+];
+
+// map: تحويل كل عنصر — زي map في Dart
+const names = meds.map(m => m.name);
+
+// filter: فلترة — زي where في Dart
+const active = meds.filter(m => m.is_active);
+
+// find: أول عنصر يطابق — زي firstWhere
+const med = meds.find(m => m.name === 'كونكور');
+
+// reduce: تجميع — زي fold
+const total = meds.reduce((sum, m) => sum + 1, 0);</code></pre>
+    <p>
+      مثال حقيقي من <code>src/screens/water/WaterScreen.js</code>:
+      <code>logs.reduce((sum, log) => sum + log.amount_ml, 0)</code> — ده إجمالي مياه النهاردة.
+    </p>
+  </div>
+
+  <h2>الكائنات (Objects) — بديل الكلاسات الصغيرة</h2>
+  <div class="box">
+    <p>
+      في فلاتر كان عندنا كلاسات Models بـ <code>fromMap/toMap</code>.
+      هنا صف Supabase بييجي كائن JavaScript جاهز — بنستخدمه زي ما هو من غير تحويل:
+    </p>
+    <pre><code>// في فلاتر: Medication.fromMap(row)
+// هنا: row جاهز مباشرة — بنقرأه بنقطة
+med.name
+med.is_active
+schedule.reminder_time   // "08:30"</code></pre>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) الفرق بين const و let؟</summary>
+      <p>const للقيم اللي مش هتتغير بعد الإعلان، let للقيم اللي هتتتغير.
+      القاعدة عندنا: const دايمًا إلا لو لازم التغيير.</p></details>
+    <details><summary>2) بديل where في Dart إيه في JS؟</summary>
+      <p><code>.filter()</code> — مثال: <code>meds.filter(m => m.is_active)</code>.</p></details>
+    <details><summary>3) إجمالي المياه النهاردة بيتحسب إزاي؟</summary>
+      <p>بـ <code>reduce</code>: نجمع <code>amount_ml</code> لكل صف في سجلات النهاردة
+      (شوف WaterScreen.js).</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-01.html">الدرس السابق</a>
+    <a href="lesson-03.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

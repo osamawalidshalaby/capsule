@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 16 — قاعدة بيانات كبسولة: الجداول الثمانية و migrations</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 16</span>
+    <h1>قاعدة بيانات كبسولة: الجداول الثمانية و migrations</h1>
+    <span class="stage-badge">المرحلة 3: Supabase</span>
+  </div>
+
+  <h2>الجداول الثمانية</h2>
+  <div class="box">
+    <table>
+      <tr><th>الجدول</th><th>الدور</th><th>أهم الأعمدة</th></tr>
+      <tr><td><b>profiles</b></td><td>الملف الشخصي (1:1 مع auth.users)</td><td>full_name · chronic_conditions</td></tr>
+      <tr><td><b>medications</b></td><td>الأدوية</td><td>name · dosage · notes · is_active</td></tr>
+      <tr><td><b>medication_schedules</b></td><td>مواعيد الجرعات</td><td>reminder_time "08:30" · repeat_days · is_enabled</td></tr>
+      <tr><td><b>medication_logs</b></td><td>سجل الجرعات</td><td>scheduled_at · status (taken/skipped)</td></tr>
+      <tr><td><b>water_logs</b></td><td>أكواب المياه</td><td>amount_ml · logged_at</td></tr>
+      <tr><td><b>user_settings</b></td><td>إعدادات لكل مستخدم (صف واحد)</td><td>daily_water_goal_ml · water_reminder_times</td></tr>
+      <tr><td><b>appointments</b></td><td>مواعيد الدكاترة</td><td>doctor_name · appointment_at · is_completed</td></tr>
+      <tr><td><b>vital_measurements</b></td><td>قياسات الضغط/السكر/النبض</td><td>type · systolic/diastolic · value · context</td></tr>
+    </table>
+  </div>
+
+  <h2>قرارات تصميم مهمة</h2>
+  <div class="box">
+    <ul>
+      <li>
+        <strong>وقت الجرعة نص "08:30":</strong> أسهل تعاملًا من وقت منفصل —
+        وفيه check constraint بمنع أي نص غلط.
+      </li>
+      <li>
+        <strong>الجرعة غير المسجلة مش موجودة في القاعدة:</strong> غياب الصف في
+        medication_logs يعني «لسه مش متسجلة» — التطبيق بيحسب حالتها (قادمة/متأخرة).
+      </li>
+      <li>
+        <strong>vital_measurements جدول واحد للأنواع الثلاثة</strong> بعمود type،
+        والـ check constraints بمنع قيم مستحيلة طبيًا (ضغط 60–300 مثلًا).
+      </li>
+      <li>
+        <strong>is_active في medications:</strong> إيقاف الدواء بدون حذف تاريخه.
+      </li>
+    </ul>
+  </div>
+
+  <h2>migrations — سجل تعديلات القاعدة</h2>
+  <div class="box">
+    <p>
+      فولدر <code>supabase/migrations/</code> منقول من فلاتر كما هو:
+    </p>
+    <ul>
+      <li><b>0001_initial_schema.sql</b> — الجداول الستة الأولى + كل سياسات RLS + Trigger التسجيل.</li>
+      <li><b>0003_appointments_and_realtime.sql</b> — جدول appointments + تفعيل Realtime للمياه والسجلات.</li>
+      <li><b>0004_health_vitals.sql</b> — chronic_conditions + جدول القياسات + تحديث الـ Trigger.</li>
+    </ul>
+    <p>
+      ملاحظة: مفيش 0002 — دي كانت ميزة «ولي الأمر» في مشروع Expo قديم مش موجودة
+      في نسخة فلاتر، فمانقلناش.
+    </p>
+    <p>
+      المشروع الحقيقي عندنا أصلاً مطبّق عليه الملفات دي (النسخة الفلاتر بتشتغل عليه) —
+      الملفات هنا للمرجع ولو حد عمل مشروع Supabase جديد.
+    </p>
+  </div>
+
+  <h2>الـ Trigger: مفيش مستخدم من غير صف إعدادات</h2>
+  <div class="box">
+    <pre><code>create or replace function public.handle_new_user()
+returns trigger ...
+begin
+  insert into public.profiles (id, full_name, chronic_conditions) ...
+  insert into public.user_settings (user_id) ... on conflict do nothing;
+end;</code></pre>
+    <p>
+      كل حساب جديد بياخد صف profiles + صف user_settings تلقائيًا — فكود التطبيق
+      بضمن إنه يلاقي الإعدادات، ولو صف الإعدادات فات بيكتبه بنفسه (شوف
+      fetchSettings في settingsService.js).
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) الجرعة اللي المستخدم لسا مسجلهاش بتمثل إزاي في القاعدة؟</summary>
+      <p>مفيش صف ليها في medication_logs — الغياب نفسه بيمثل «غير مسجلة»،
+      والتطبيق بيحسب حالتها (قادمة/متأخرة) بالمقارنة مع الوقت الحالي.</p></details>
+    <details><summary>2) ليه repeat_days مصفوفة [1..7]؟</summary>
+      <p>أرقام أيام الأسبوع — [1..7] كاملة معناها يوميًا. البنية جاهزة للتوسيع
+      (أيام معينة) مستقبلًا.</p></details>
+    <details><summary>3) ليه RLS مهم رغم وجود مفتاح anon؟</summary>
+      <p>المفتاح بيرفع من يستخدم القاعدة، وRLS بيرسم الحدود: كل مستخدم بياناته فقط —
+      الأمان الحقيقي في القاعدة مش في التطبيق.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-15.html">الدرس السابق</a>
+    <a href="lesson-17.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 12 — حالة الدخول — Context بديل Provider</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 12</span>
+    <h1>حالة الدخول — Context بديل Provider</h1>
+    <span class="stage-badge">المرحلة 2: أساسيات React و React Native</span>
+  </div>
+
+  <h2>ليه Context واحد بس؟</h2>
+  <div class="box">
+    <p>
+      في فلاتر كان عندنا 7 Providers (Auth, Medications, Water, Appointments,
+      Vitals, Settings, Session). هنا قررنا تبسيط: <strong>Context واحد فقط لحالة
+      الدخول</strong>، وكل شاشة بتدير بياناتها بنفسها (useState + useEffect).
+      النتيجة: أي فرد في الفريق يفتح صفحة يفهمها كلها من غير ما يدور في providers.
+    </p>
+  </div>
+
+  <h2>ملف AuthContext.js خطوة خطوة</h2>
+  <div class="box">
+    <p><code>src/context/AuthContext.js</code>:</p>
+    <pre><code>const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  // status: 'loading' → 'authenticated' أو 'unauthenticated'
+  const [status, setStatus] = useState('loading');
+  const [userId, setUserId] = useState(null);
+  const [profile, setProfile] = useState(null);
+
+  // 1) عند التشغيل: هل فيه جلسة محفوظة على الجهاز؟
+  useEffect(() =&gt; {
+    supabase.auth.getSession().then(({ data }) =&gt; {
+      if (data.session) { setUserId(data.session.user.id); setStatus('authenticated'); }
+      else setStatus('unauthenticated');
+    });
+    // 2) وبعد كده بنسمع لأي دخول أو خروج
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) =&gt; {
+      ... نفس التحديثات ...
+    });
+    return () =&gt; sub.subscription.unsubscribe();   // تنظيف السماعة
+  }, []);
+
+  // 3) أول ما userId يبقى موجود بنحمّل البروفايل من profiles
+  useEffect(() =&gt; {
+    if (!userId) return;
+    authService.fetchProfile(userId).then((data) =&gt; setProfile(data));
+  }, [userId]);
+
+  return &lt;AuthContext.Provider value={value}&gt;{children}&lt;/AuthContext.Provider&gt;;
+}</code></pre>
+  </div>
+
+  <h2>الاستخدام في أي شاشة — hook واحد</h2>
+  <div class="box">
+    <pre><code>import { useAuth } from '../context/AuthContext';
+
+// جوه المكون:
+const { userId, fullName, conditions, signOut } = useAuth();
+
+// مثال: اسم أول كلمة من البروفايل للترحيب
+const firstName = fullName.trim().split(/\s+/)[0];</code></pre>
+    <p>
+      زي <code>context.watch&lt;AuthProvider&gt;()</code> في فلاتر بس أقصر.
+    </p>
+  </div>
+
+  <h2>لما تستدعي signOut؟</h2>
+  <div class="box">
+    <p>
+      زرار الخروج في الإعدادات بينادي <code>signOut()</code> — اللي بينادي
+      <code>supabase.auth.signOut()</code>. الحدث <code>onAuthStateChange</code>
+      بيتفعّل تلقائيًا → الحالة بتبقى unauthenticated → الـ AuthGate في
+      الراوتر بيحوّل المستخدم لصفحة الدخول <strong>من غير navigation يدوي</strong>.
+      ده نفس نمط فلاتر بس هنا التغيير بيمشي في خط واحد: حالة → بوابة → شاشة.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) ليه Context واحد بس هنا و7 في فلاتر؟</summary>
+      <p>للبساطة وتوزيع الشغل: كل صفحة مسؤولة عن بياناتها بـ useState/useEffect —
+      ولازم تدور في providers تفهم شاشة واحدة.</p></details>
+    <details><summary>2) جلسة الدخول محفوظة فين بعد إغلاق التطبيق؟</summary>
+      <p>في AsyncStorage على الجهاز (شوف src/lib/supabase.js: auth.storage) —
+      عشان المستخدم متسجلش دخول كل مرة.</p></details>
+    <details><summary>3) المستخدم ضغط تسجيل الخروج — إيه اللي بيحصل خطوة خطوة؟</summary>
+      <p>signOut → supabase.auth.signOut() → onAuthStateChange يطلع الحالة unauthenticated
+      → AuthGate يحوّل لصفحة الدخول تلقائيًا.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-11.html">الدرس السابق</a>
+    <a href="lesson-13.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>

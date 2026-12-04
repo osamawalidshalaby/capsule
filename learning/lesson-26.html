@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>الدرس 26 — الأخطاء وحالات الواجهة: لا شاشة بيضاء أبدًا</title>
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="topbar"><a href="index.html">← فهرس الكورس</a><span>كورس كبسولة</span></div>
+<div class="page">
+
+  <div class="lesson-header">
+    <span class="lesson-number">الدرس 26</span>
+    <h1>الأخطاء وحالات الواجهة: لا شاشة بيضاء أبدًا</h1>
+    <span class="stage-badge">المرحلة 5: بناء مشروع كبسولة</span>
+  </div>
+
+  <h2>كل شاشة عايشة في 4 حالات</h2>
+  <div class="box">
+    <table>
+      <tr><th>الحالة</th><th>شكلها عندنا</th></tr>
+      <tr><td>جاري التحميل</td><td>ActivityIndicator أو نص «جاري التحميل...»</td></tr>
+      <tr><td>بيانات</td><td>القايمة العادية</td></tr>
+      <tr><td>فاضية</td><td>EmptyState: أيقونة + عنوان + رسالة + زرار بدء</td></tr>
+      <tr><td>خطأ</td><td>رسالة عربية ودودة Toast + إمكانية إعادة المحاولة</td></tr>
+    </table>
+    <p>فلاتر كانت سميتها «لا شاشة بيضاء أبدًا» — نفس القاعدة هنا.</p>
+  </div>
+
+  <h2>EmptyState — الحالة الفاضية</h2>
+  <div class="box">
+    <p>من <code>src/shared/EmptyState.js</code>:</p>
+    <pre><code>&lt;EmptyState
+  icon="medkit-outline"
+  title={Strings.medicationEmptyTitle}        ← «مفيش أدوية لسه»
+  message={Strings.medicationEmptyMessage}    ← شرح ودود
+  buttonTitle={Strings.addMedication}         ← زرار بدء العمل
+  onButtonPress={() =&gt; router.push('/medication-form')}
+/&gt;</code></pre>
+    <p>
+      الفارق بين فاضية عادية وفاضية مزعجة: الفاضية الكويسة بتقول للمستخدم
+      «الخطوة الجاية إيه» — مش بس «مفيش حاجة».
+    </p>
+  </div>
+
+  <h2>الخطأ الودود — friendlyError</h2>
+  <div class="box">
+    <pre><code>// src/lib/dateTime.js — منقول من فلاتر
+export function friendlyError(error) {
+  const code = error &amp;&amp; error.code;
+  if (code === 'invalid_credentials') return 'البريد أو كلمة المرور مش صحيحة.';
+  if (code === 'user_already_exists') return 'البريد ده مسجل قبل كده — جرب تسجل دخول.';
+  if (code === 'email_not_confirmed') return 'افتح رسالة التأكيد في بريدك...';
+  // ونص الرسالة نفسه كخطة بديلة
+  const message = String(error?.message || error).toLowerCase();
+  if (message.includes('fetch') || message.includes('network'))
+    return 'فيه مشكلة في الاتصال بالإنترنت.';
+  return 'حصلت مشكلة غير متوقعة، جرب تاني.';
+}</code></pre>
+  </div>
+
+  <h2>الرسائل السريعة — Toast</h2>
+  <div class="box">
+    <pre><code>// src/shared/showMessage.js — أندرويد فيه Toast جاهز من النظام
+export function showMessage(message) {
+  ToastAndroid.show(message, ToastAndroid.LONG);
+}
+
+// الاستخدام في كل عملية: نجاح أو فشل
+showMessage(Strings.successMarkedTaken);   // «تسجلنا الجرعة كمتناولة 💊»
+showMessage(Strings.errorGeneric, true);   // رسالة الخطأ</code></pre>
+    <p>
+      ملحوظة عن البساطة: فلاتر كان SnackBar مخصص بألوان وأيقونات —
+      Toast النظام هنا أبسط بكتير وبنفس الغرض.
+    </p>
+  </div>
+
+  <h2>الحذف دايمًا بـ تأكيد</h2>
+  <div class="box">
+    <p>
+      أي عملية خطر (حذف دواء/موعد/قياس/كوب ماء + تسجيل الخروج) بتفتح
+      <code>Alert.alert(عنوان، سؤال، [إلغاء، حذف])</code> —
+      وزرار الحذف بـ style: 'destructive' بيرسمه أحمر.
+    </p>
+  </div>
+
+  <h2>التحميل عند فتح التاب — useFocusEffect</h2>
+  <div class="box">
+    <p>
+      الشاشات الرئيسية بتستخدم useFocusEffect بدل useEffect — عشان الرجوع للتاب
+      يجيب بيانات محدثة (جرعة سجلتها في الرئيسية بتلاقيها في السجل على طول).
+      وPull-to-refresh موجود بـ RefreshControl زي فلاتر.
+    </p>
+  </div>
+
+  <div class="quiz">
+    <h2>🧪 كويز سريع — اختبر نفسك</h2>
+    <details><summary>1) إيه الحالات الأربعة لأي شاشة وبتعرض إيه في كل حالة؟</summary>
+      <p>تحميل (سبينر) · بيانات (القايمة) · فاضية (EmptyState مع زرار بدء) ·
+      خطأ (رسالة ودودة + إعادة محاولة).</p></details>
+    <details><summary>2) ليه رسائل الخطأ عربية مش كودات تقنية؟</summary>
+      <p>المستخدم كبار سن — أي رسالة تقنية بتوتره. friendlyError بيحول الكود
+      لجملة مفهومة تخبره اللي يعمله.</p></details>
+    <details><summary>3) ليه useFocusEffect مش useEffect في التبويبات؟</summary>
+      <p>useEffect بيشغل مرة عند بناء المكون — التاب بيفضل مبني؛ useFocusEffect
+      بيشتغل كل مرة التاب يظهر، فالبيانات تبقى محدثة.</p></details>
+  </div>
+
+  <div class="lesson-nav">
+    <a href="lesson-25.html">الدرس السابق</a>
+    <a href="lesson-27.html">الدرس التالي ←</a>
+  </div>
+</div>
+</body>
+</html>
