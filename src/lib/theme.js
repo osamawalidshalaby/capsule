@@ -33,6 +33,30 @@ export const Colors = {
   // ── ألوان المياه (مخصصة لتتبع الماء فقط) ──
   water: '#226783',        // حبر سجل المياه
   waterLight: '#E8F2FA',   // خلفية عناصر الماء
+
+  // ── مساعدات بصرية ──
+  overlay: 'rgba(18, 32, 30, 0.48)', // خلفية النوافذ المنبثقة
+  borderSoft: '#E4E9E3',             // حدود أفتح للبطاقات
+  placeholder: '#8A9893',            // نص الـ placeholder داخل الحقول
+  surfaceMuted: '#FBFBF8',           // خلفية بطاقة غير نشطة
+};
+
+// ── الظلال — بطاقات مرتفعة بلطف بدل الحدود الثقيلة ──
+export const Shadows = {
+  card: {
+    shadowColor: '#16302C',
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  raised: {
+    shadowColor: '#16302C',
+    shadowOpacity: 0.12,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
+  },
 };
 
 // ── المسافات (شبكة 8 نقاط) ──

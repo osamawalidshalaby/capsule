@@ -103,10 +103,34 @@ export const Strings = {
 
   // ── السجل ──
   historyTitle: 'سجل الالتزام',
+  historyIntro: 'ملخص آخر ٧ أيام من الجرعات والمياه والقياسات.',
   historyEmptyMessage: 'لسه مفيش سجل — بيانات الأيام الجاية هتظهر هنا.',
 
   // ── الإعدادات ──
+  settingsTitle: 'الإعدادات',
+  settingsEyebrow: 'دفتر الضبط',
   notificationsSection: 'الإشعارات',
+  notificationPermissionLabel: 'صلاحية الإشعارات',
+  notificationPermissionGranted: 'مفعّلة',
+  notificationPermissionDenied: 'مقفولة',
+  notificationPermissionNeededTitle: 'الإشعارات مقفولة',
+  notificationPermissionNeededBody:
+    'عشان توصلك تذكيرات الأدوية والمياه، لازم تسمح لكبسولة بالإشعارات. اضغط «فتح الإعدادات» وفعّل الإشعارات.',
+  notificationEnabledToast: 'تم تفعيل الإشعارات ✅',
+  openSettings: 'فتح الإعدادات',
+  openTtsSettings: 'إعدادات الصوت',
+  exactAlarmLabel: 'التنبيهات الدقيقة',
+  exactAlarmNeededTitle: 'فعّل التنبيهات الدقيقة',
+  exactAlarmNeededBody:
+    'عشان يوصلك التذكير في ميعاده بالظبط من غير تأخير، اسمح لكبسولة بالتنبيهات الدقيقة من الإعدادات.',
+  exactAlarmEnabledToast: 'تم تفعيل التنبيهات الدقيقة',
+  testNotificationSent: 'تم إرسال الإشعار التجريبي ✅',
+  testNotificationFailedTitle: 'تعذّر إرسال الإشعار',
+  testNotificationFailedBody:
+    'حصلت مشكلة وإحنا بنبعت الإشعار التجريبي. جرّب تاني، ولو فضلت المشكلة اقفل التطبيق وافتحه من جديد.',
+  testSpeechFailedTitle: 'الصوت مش شغال',
+  testSpeechFailedBody:
+    'تعذّر تشغيل النطق الصوتي. تأكد إن صوت الوسائط مفتوح، وإن محرك النطق العربي (Google Text-to-Speech) متثبت ومحدّث على الموبايل.',
   medicationNotificationsLabel: 'تذكير الأدوية',
   medicationNotificationsDesc: 'إشعار في ميعاد كل جرعة',
   waterNotificationsLabel: 'تذكير المياه',

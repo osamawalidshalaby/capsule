@@ -11,7 +11,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import * as authService from '../services/authService';
+import { authService } from '../services/api';
 
 const AuthContext = createContext(null);
 
